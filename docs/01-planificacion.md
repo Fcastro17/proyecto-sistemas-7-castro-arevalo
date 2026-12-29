@@ -45,7 +45,7 @@ Desarrollar un chatbot de primeros auxilios psicológicos para el manejo del est
 
 ### 2.1. Límites éticos y de seguridad obligatorios
 
-1. **Público objetivo:** estudiantes universitarios **mayores de 18 años** (inicialmente UNEFA, Núcleo Falcón – Sede Coro).
+1. **Público objetivo:** estudiantes universitarios **mayores de 18 años en general** (proyecto desarrollado en la UNEFA, Núcleo Falcón – Sede Coro).
 2. **Alcance temático:** atiende únicamente **estrés académico y ansiedad leve**.
 3. **Rol complementario:** ofrece apoyo inicial en primeros auxilios psicológicos; **no es un terapeuta ni reemplaza a un profesional**.
 4. **Aviso transparente inicial:** indica desde el primer mensaje que es un bot y cuáles son sus límites.
@@ -74,7 +74,7 @@ Desarrollar un chatbot de primeros auxilios psicológicos para el manejo del est
 ### 2.4. Visión Futura (`v2.0+` — contemplada en el diseño, NO construida en el MVP)
 
 - Integración opcional de IA generativa vía *backend* ligero (claves API en `.env`, nunca en el código ni en Git), manteniendo el detector de riesgo local como capa 1 obligatoria.
-- Soporte multi-universidad (directorios y configuración por sede).
+- Soporte de directorios personalizables por región/ciudad o institución.
 - Panel de estadísticas agregadas y 100% anónimas (sin texto de conversaciones ni datos identificables).
 - Empaquetado opcional para tiendas móviles (TWA/Capacitor) si se requiere.
 
@@ -87,7 +87,7 @@ Desarrollar un chatbot de primeros auxilios psicológicos para el manejo del est
 | **Detector de riesgo local** | Sí, reglas JSON + jerga venezolana | Igual | Capa 1 obligatoria antes de la IA |
 | **Motor de respuestas** | Reglas locales y flujo PAP (ABCDE) | Igual | Híbrido (reglas + IA vía *backend*) |
 | **Guardado de conversaciones** | **Opción A:** local (`localStorage`), con consentimiento y botón borrar | **Opción B:** nube con login y consentimiento reforzado | Local o nube según política institucional |
-| **Cobertura institucional** | UNEFA Falcón – Sede Coro | UNEFA Falcón – Sede Coro | Múltiples universidades |
+| **Cobertura y directorio** | Estudiantes universitarios en general (18+); contactos de Venezuela y referencia local Coro/Falcón | Igual | Directorios personalizables por región o institución |
 | **Estadísticas** | No incluye | No incluye | Panel agregado 100% anónimo |
 | **Costo operativo** | **0 USD** | Plan gratuito con límites | Según uso de *backend* / API |
 
@@ -178,8 +178,8 @@ El chat interactúa únicamente con una interfaz común `StorageRepository` (`gu
 
 ## 7. Criterios de Aprobación de la Fase 1
 
-- [ ] Ficha, objetivos y trazabilidad con las tres materias verificados.
-- [ ] Separación clara entre MVP (`v1.0`), extensión opcional (`v1.1`) y visión futura (`v2.0+`).
-- [ ] Stack PWA (HTML/CSS/JS puro) y estrategia `StorageRepository` (Opción A → posible Opción B) confirmados.
-- [ ] Reglas de seguridad y validación psicológica definidas.
-- [ ] Cronograma al 6 de febrero de 2027 revisado y aprobado.
+- [x] Ficha, objetivos y trazabilidad con las tres materias verificados.
+- [x] Separación clara entre MVP (`v1.0`), extensión opcional (`v1.1`) y visión futura (`v2.0+`).
+- [x] Stack PWA (HTML/CSS/JS puro) y estrategia `StorageRepository` (Opción A → posible Opción B) confirmados.
+- [x] Reglas de seguridad y validación psicológica definidas.
+- [x] Cronograma al 6 de febrero de 2027 revisado y aprobado.
