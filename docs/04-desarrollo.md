@@ -110,23 +110,23 @@ Luego abrir `http://localhost:8000` en el navegador (por ejemplo, Brave).
 
 **Fecha:** 2 de enero de 2027  
 **Requerimientos relacionados:** `RF-08`, `RNF-01`, `RNF-02`, `RNF-04`, `RNF-05`  
-**Estado:** Implementado — pendiente de prueba manual y commit (`v0.6-respiracion-guiada`).
+**Estado:** Probado localmente y listo para subir (`v0.6-respiracion-guiada`).
 
 ### Archivos creados y actualizados
 
 | Archivo | Responsabilidad |
 |---|---|
-| `js/breathingGuide.js` | Módulo aislado con temporizador limpio (`setInterval` + `clearInterval`), 2 ritmos (`Suave 4-6` sin retención y `Clásico 4-4-6`), animación suave del círculo y **notas suaves espaciadas con Web Audio API** (sin vibración continua, entrada lenta, 0 KB de MP3 y 100% offline). |
+| `js/breathingGuide.js` | Módulo aislado con temporizador limpio (`setInterval` + `clearInterval`), 2 ritmos (`Suave 4-6` sin retención y `Clásico 4-4-6`), animación suave del círculo y **brisa/olas suaves continuas (ruido rosa + `BiquadFilterNode`) sincronizadas con cada fase + toque sutil** (0 KB de MP3 y 100% offline). |
 | `data/respuestas-pap.json`, `js/papEngine.js`, `js/chatController.js` | Priorización de **charlas profundas y escucha activa** (Paso A) con variaciones de respuestas y preguntas abiertas reflexivas; **la respiración pasa a ser último consejo opcional** (tras turno 3+ o cuando el estudiante la pide). |
 | `index.html` y `css/styles.css` | Modal `#modal-respiracion` con **advertencia de salud visible** (asma, afecciones respiratorias/cardíacas, mareo o falta de aire), chip inicial **`Necesito desahogarme`**, círculo animado, soporte `prefers-reduced-motion` y controles táctiles amplios. |
 | `js/ui.js`, `js/app.js` | Botón **`Abrir guía visual de respiración`** mostrado únicamente al ofrecer la técnica de respiración (nunca en derivación de crisis ni fuera de alcance). |
-| `sw.js` | Actualización de `CACHE_NAME` a **`pap-chatbot-v3`** e inclusión de `./js/breathingGuide.js` para refrescar automáticamente el caché offline. |
+| `sw.js` | Actualización de `CACHE_NAME` a **`pap-chatbot-v5`** e inclusión de `./js/breathingGuide.js` para refrescar automáticamente el caché offline. |
 
 ### Lista de verificación manual (`v0.6-respiracion-guiada`)
 
-- [ ] Al entrar al chat, el chip inicial invita a conversar (**`Necesito desahogarme`**), sin empujar respiración de entrada.
-- [ ] Al escribir sobre exámenes o desahogarse, el bot responde con **preguntas abiertas reflexivas** y variaciones (y la respiración solo aparece como opción final tras 3+ turnos de charla o si se pide).
-- [ ] Al pedir respiración, aparece el botón **`Abrir guía visual de respiración`** con advertencia de salud visible (asma, condiciones respiratorias/cardíacas, mareo o falta de aire).
-- [ ] Probar **Suave 4-6** (sin retención) y **Clásico 4-4-6**: el círculo crece/pausa/encoge al ritmo del contador por 3 ciclos.
-- [ ] Probar **`Sonido: activado / desactivado`**: notas suaves espaciadas sin vibración continua brusca, y **`Detener`** cancela reloj y audio al instante.
-- [ ] Confirmar que ante una señal de riesgo ficticia (`"kiero desaparecer"`) **nunca** aparece la guía de respiración, solo la derivación de emergencia.
+- [x] Al entrar al chat, el chip inicial invita a conversar (**`Necesito desahogarme`**), sin empujar respiración de entrada.
+- [x] Al escribir sobre exámenes o desahogarse, el bot responde con **preguntas abiertas reflexivas** y variaciones (y la respiración solo aparece como opción final tras 3+ turnos de charla o si se pide).
+- [x] Al pedir respiración, aparece el botón **`Abrir guía visual de respiración`** con advertencia de salud visible (asma, condiciones respiratorias/cardíacas, mareo o falta de aire).
+- [x] Probar **Suave 4-6** (sin retención) y **Clásico 4-4-6**: el círculo crece/pausa/encoge al ritmo del contador por 3 ciclos.
+- [x] Probar **`Sonido: activado / desactivado`**: brisa suave sincronizada (ruido rosa filtrado + toque tenue al cambiar de fase), y **`Detener`** cancela reloj y audio al instante.
+- [x] Confirmar que ante una señal de riesgo ficticia (`"kiero desaparecer"`) **nunca** aparece la guía de respiración, solo la derivación de emergencia.
