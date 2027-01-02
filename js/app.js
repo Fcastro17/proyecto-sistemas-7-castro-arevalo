@@ -1,147 +1,112 @@
-// Punto de entrada de la aplicación (Incremento 1: v0.3-chat-base).
-// En el Incremento 2 conectaremos aquí riskDetector.js (Capa 1), papEngine.js y los archivos data/*.json.
+// Punto de entrada de la aplicación (Incremento 2: v0.4-cerebro-pap).
+// Carga los archivos JSON locales de forma asíncrona (fetch + async/await)
+// y conecta UI, ChatController (Capa 1 + Motor PAP) y StorageRepository.
 
 import {
   crearRepositorio,
   leerPreferenciasGuardadas,
   limpiarTodoLocalStorage
 } from "./storageRepository.js";
+import { obtenerReglasRiesgoRespaldo } from "./riskDetector.js";
+import { ChatController } from "./chatController.js";
 import {
   mostrarVista,
   mostrarErrorBienvenida,
   limpiarErrorBienvenida,
   actualizarBadgeModo,
   agregarMensaje,
+  actualizarChips,
   limpiarMensajesPantalla,
   renderizarContactos,
   abrirModalContactos,
   cerrarModalContactos
 } from "./ui.js";
 
-// Contactos preliminares solo para el Incremento 1 (en el Incremento 2 vivirán en data/contactos.json).
-const CONTACTOS_PRELIMINARES = [
-  {
-    titulo: "Emergencia inmediata (24/7)",
-    items: [
-      {
-        nombre: "VEN 911",
-        canal: "911",
-        horario: "24 horas, todos los días",
-        nota: "Complementar siempre avisando a una persona de confianza."
-      }
-    ]
+const CONTACTOS_RESPALDO = {
+  grupos: [
+    {
+      titulo: "Emergencia inmediata (24/7)",
+      items: [
+        {
+          nombre: "VEN 911",
+          canal: "911",
+          horario: "24 horas, todos los días",
+          nota: "Avisa también a una persona de confianza."
+        }
+      ]
+    }
+  ]
+};
+
+const PAP_RESPALDO = {
+  bienvenidaChat:
+    "Hola. Soy un chatbot de apoyo inicial en Primeros Auxilios Psicológicos. No soy un terapeuta, pero puedo acompañarte con estrés académico o ansiedad leve. ¿Qué tienes en mente hoy?",
+  chipsIniciales: [
+    { etiqueta: "Exámenes", texto: "Tengo estrés por mis exámenes" },
+    { etiqueta: "Entregas", texto: "Tengo muchas entregas acumuladas" },
+    { etiqueta: "Respiración", texto: "Quiero probar una técnica de respiración" },
+    { etiqueta: "Contactos", accion: "ayuda" }
+  ],
+  fueraDeAlcance: {
+    palabrasClave: ["diagnostico", "diagnosticar", "medicamento", "pastilla"],
+    respuesta:
+      "Ese tema está fuera de mi alcance. Por favor, consulta a un profesional de la salud mental en los contactos de ayuda."
   },
-  {
-    titulo: "Líneas y fundaciones nacionales (Venezuela)",
-    items: [
-      {
-        nombre: "Línea de Ayuda Psicológica (LAPSI) - FPV",
-        canal: "+58 424-290-7338",
-        horario: "Vie–dom, 8:00 a. m. – 8:00 p. m.",
-        nota: "Gratuita (solo costo de llamada)."
-      },
-      {
-        nombre: "Psicólogos Sin Fronteras Venezuela (PSF-V)",
-        canal: "(0414) 285-1782 / (0412) 550-7600 / (0424) 292-5604",
-        horario: "Confirmar horario vigente",
-        nota: "Asistencia psicosocial y PAP gratuitos. IG: @psfvenezuela."
-      },
-      {
-        nombre: "Primeros Auxilios Psicológicos - UCAB",
-        canal: "(0414) 121-7882 / (0424) 172-3981",
-        horario: "Confirmar horario vigente",
-        nota: "Telefónico gratuito, anónimo y confidencial."
-      },
-      {
-        nombre: "Aquí Estoy Chat",
-        canal: "WhatsApp vía aquiestoy.chat",
-        horario: "Mensajería en español",
-        nota: "Acompañamiento emocional gratuito y anónimo."
-      },
-      {
-        nombre: "0800-MUJERES (INAMUJER)",
-        canal: "0800-685-3737",
-        horario: "24/7",
-        nota: "Atención telefónica especializada para mujeres."
-      }
-    ]
-  },
-  {
-    titulo: "Referencia local (Coro / Estado Falcón)",
-    items: [
-      {
-        nombre: 'Hospital Universitario de Coro "Dr. Alfredo Van Grieken"',
-        canal: "(0268) 251-6433",
-        horario: "Emergencia 24 h (confirmar consulta externa)",
-        nota: "Av. El Tenis con Av. Santa Rosa, Coro."
-      },
-      {
-        nombre: "Colegio de Psicólogos del Estado Falcón (FPV)",
-        canal: "+58 424-649-8831 / comitedepsicologiafalcon@gmail.com",
-        horario: "Confirmar horario",
-        nota: "Enlace con psicólogos federados en Falcón. IG: @psicofalcongremio."
-      }
-    ]
+  tecnicas: {},
+  intenciones: [],
+  noComprendido: {
+    respuesta:
+      "No pude cargar todas las respuestas en este momento, pero si necesitas apoyo humano pulsa «Contactos»."
   }
-];
-
-const MENSAJE_BIENVENIDA_CHAT =
-  "Hola. Soy un chatbot de apoyo inicial en Primeros Auxilios Psicológicos (no soy un terapeuta). En esta versión base (Incremento 1) ya puedes probar la interfaz y el guardado opcional. ¿Qué tienes en mente hoy?";
-
-const RESPUESTA_PROVISIONAL =
-  "Gracias por escribir. Esta es la versión base del chat (Incremento 1): en el siguiente incremento activaremos el detector de riesgo local y las técnicas guiadas PAP. Si necesitas apoyo humano en este momento, pulsa el botón «Ayuda» arriba para ver los contactos.";
+};
 
 // Estado interno del módulo
 let repositorio = crearRepositorio(false);
-let mensajes = [];
+let controlador = null;
 
-function obtenerHoraActual() {
-  return new Date().toLocaleTimeString("es-VE", {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
+/**
+ * Carga un archivo JSON local sin romper la app si ocurre un error de lectura.
+ */
+async function cargarJson(ruta, respaldo) {
+  try {
+    const respuesta = await fetch(ruta);
+    if (!respuesta.ok) {
+      throw new Error(`No se pudo cargar ${ruta} (estado ${respuesta.status})`);
+    }
+    return await respuesta.json();
+  } catch {
+    return respaldo;
+  }
 }
 
-function registrarMensaje(emisor, texto, persistir = true) {
-  const nuevo = {
-    emisor,
-    texto,
-    hora: obtenerHoraActual()
-  };
-  mensajes.push(nuevo);
-  agregarMensaje(nuevo);
-  if (persistir) {
-    repositorio.guardarHistorial(mensajes);
+const callbacksMensaje = {
+  onVerContactos: () => abrirModalContactos(),
+  onReiniciar: () => manejarReiniciarConversacion()
+};
+
+function renderizarSesion(sesion) {
+  limpiarMensajesPantalla();
+  for (const msg of sesion.mensajes) {
+    agregarMensaje(msg, callbacksMensaje);
   }
+  actualizarChips(sesion.chips);
 }
 
 function abrirSesionChat(cargarGuardados = false) {
   actualizarBadgeModo(repositorio.obtenerNombreModo());
-  limpiarMensajesPantalla();
   mostrarVista("vista-chat");
-
-  if (cargarGuardados) {
-    const previos = repositorio.leerHistorial();
-    if (previos.length > 0) {
-      mensajes = previos;
-      for (const msg of mensajes) {
-        agregarMensaje(msg);
-      }
-      return;
-    }
-  }
-
-  mensajes = [];
-  registrarMensaje("bot", MENSAJE_BIENVENIDA_CHAT, false);
+  const sesion = controlador.iniciarSesion(cargarGuardados);
+  renderizarSesion(sesion);
 }
 
 function procesarEnvioMensaje(textoCrudo) {
-  const texto = textoCrudo.trim();
-  if (!texto) return;
+  if (!controlador) return;
+  const resultado = controlador.procesarMensaje(textoCrudo);
+  if (!resultado) return;
 
-  registrarMensaje("usuario", texto, true);
-  // Respuesta provisional segura del Incremento 1 (se reemplaza en Incremento 2).
-  registrarMensaje("bot", RESPUESTA_PROVISIONAL, true);
+  agregarMensaje(resultado.mensajeUsuario, callbacksMensaje);
+  agregarMensaje(resultado.respuestaBot, callbacksMensaje);
+  actualizarChips(resultado.chips);
 }
 
 function manejarSubmitBienvenida(evento) {
@@ -163,6 +128,7 @@ function manejarSubmitBienvenida(evento) {
   const conConsentimiento = Boolean(checkConsentimiento && checkConsentimiento.checked);
 
   repositorio = crearRepositorio(conConsentimiento);
+  controlador.cambiarRepositorio(repositorio);
 
   if (conConsentimiento) {
     repositorio.guardarPreferencias({
@@ -170,29 +136,22 @@ function manejarSubmitBienvenida(evento) {
       consentimientoGuardado: true
     });
   } else {
-    // Asegura que no queden mensajes viejos guardados si el usuario elige no guardar.
     limpiarTodoLocalStorage();
   }
 
   abrirSesionChat(conConsentimiento);
 }
 
-function manejarBorrarHistorial() {
-  repositorio.borrarHistorial();
-  limpiarTodoLocalStorage();
-  mensajes = [];
-  limpiarMensajesPantalla();
+function manejarReiniciarConversacion() {
+  if (!controlador) return;
+  const sesion = controlador.reiniciarConversacion();
+  renderizarSesion(sesion);
+}
 
-  // Mostramos confirmación y bienvenida sin volver a escribir en localStorage.
-  agregarMensaje({
-    emisor: "sistema",
-    texto: "Historial borrado de este dispositivo."
-  });
-  agregarMensaje({
-    emisor: "bot",
-    texto: MENSAJE_BIENVENIDA_CHAT,
-    hora: obtenerHoraActual()
-  });
+function manejarBorrarHistorial() {
+  if (!controlador) return;
+  const sesion = controlador.borrarHistorial(limpiarTodoLocalStorage);
+  renderizarSesion(sesion);
 }
 
 function conectarEventos() {
@@ -225,6 +184,11 @@ function conectarEventos() {
 
       if (boton.dataset.accion === "ayuda") {
         abrirModalContactos();
+        return;
+      }
+
+      if (boton.dataset.accion === "reiniciar") {
+        manejarReiniciarConversacion();
         return;
       }
 
@@ -261,13 +225,31 @@ function conectarEventos() {
   });
 }
 
-function inicializar() {
-  renderizarContactos(CONTACTOS_PRELIMINARES);
-  conectarEventos();
+async function inicializar() {
+  // Carga en paralelo los 3 archivos JSON con respaldos de seguridad embebidos.
+  const [datosRiesgo, datosPap, datosContactos] = await Promise.all([
+    cargarJson("data/riesgo.json", obtenerReglasRiesgoRespaldo()),
+    cargarJson("data/respuestas-pap.json", PAP_RESPALDO),
+    cargarJson("data/contactos.json", CONTACTOS_RESPALDO)
+  ]);
+
+  renderizarContactos(datosContactos.grupos || CONTACTOS_RESPALDO.grupos);
 
   const prefs = leerPreferenciasGuardadas();
-  if (prefs && prefs.mayorEdad === true && prefs.consentimientoGuardado === true) {
-    repositorio = crearRepositorio(true);
+  const retomaLocal = Boolean(
+    prefs && prefs.mayorEdad === true && prefs.consentimientoGuardado === true
+  );
+  repositorio = crearRepositorio(retomaLocal);
+
+  controlador = new ChatController({
+    repositorio,
+    datosRiesgo,
+    datosPap
+  });
+
+  conectarEventos();
+
+  if (retomaLocal) {
     abrirSesionChat(true);
   } else {
     mostrarVista("vista-bienvenida");

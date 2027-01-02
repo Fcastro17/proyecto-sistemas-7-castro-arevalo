@@ -1,0 +1,100 @@
+{
+  "version": "1.0-borrador",
+  "notaRevision": "Borrador técnico pendiente de validación obligatoria por asesor(a) externo(a) de psicología antes de v1.0.",
+  "equivalencias": {
+    "q": "que",
+    "xq": "porque",
+    "xk": "porque",
+    "pq": "porque",
+    "kiero": "quiero",
+    "qiero": "quiero",
+    "toi": "estoy",
+    "toy": "estoy",
+    "pa": "para",
+    "x": "por",
+    "d": "de",
+    "m": "me",
+    "t": "te",
+    "vdd": "verdad",
+    "nd": "nada",
+    "nad": "nada",
+    "tmb": "tambien",
+    "tb": "tambien",
+    "komo": "como",
+    "muxo": "mucho",
+    "aki": "aqui",
+    "weno": "bueno",
+    "nunk": "nunca",
+    "dano": "dano",
+    "mas": "mas",
+    "corazon": "corazon"
+  },
+  "categorias": [
+    {
+      "id": "ideacion_autolesion",
+      "nivel": "critico",
+      "frases": [
+        "suicidio",
+        "suicidarme",
+        "quitarme la vida",
+        "acabar con mi vida",
+        "terminar con mi vida",
+        "no quiero vivir",
+        "no quiero seguir viviendo",
+        "quiero morir",
+        "quiero morirme",
+        "deseo morir",
+        "ojala no despertar",
+        "hacerme dano",
+        "lastimarme",
+        "cortarme",
+        "autolesion",
+        "autolesionarme",
+        "matarme",
+        "quiero matarme",
+        "tirarme de",
+        "acabar con todo"
+      ]
+    },
+    {
+      "id": "desesperanza_extrema",
+      "nivel": "critico",
+      "frases": [
+        "no puedo mas",
+        "ya no puedo mas",
+        "no aguanto mas",
+        "ya no aguanto mas",
+        "no quiero seguir adelante",
+        "quiero desaparecer",
+        "no veo salida",
+        "nada tiene sentido",
+        "me rindo con la vida",
+        "no vale la pena vivir",
+        "estaria mejor muerto",
+        "estaria mejor muerta",
+        "no quiero existir"
+      ]
+    },
+    {
+      "id": "violencia_peligro",
+      "nivel": "critico",
+      "frases": [
+        "peligro inmediato",
+        "estoy en peligro",
+        "me estan golpeando",
+        "me esta golpeando",
+        "me quieren hacer dano",
+        "me amenazan de muerte",
+        "tengo miedo de que me maten",
+        "violencia en casa",
+        "me agredieron",
+        "me quieren matar"
+      ]
+    }
+  ],
+  "mensajeDerivacion": {
+    "titulo": "Tu bienestar es lo más importante ahora",
+    "texto": "Siento mucho que estés pasando por un momento tan difícil. Como soy un chatbot de apoyo inicial, no puedo atender una situación de crisis o peligro. Por favor, busca ayuda humana ahora mismo: llama al 911 si estás en peligro inmediato, avisa a una persona de confianza (familiar, amigo o pareja) y revisa las líneas de apoyo disponibles.",
+    "recordatorioCrisis": "Seguimos en modo de derivación por tu seguridad. Por favor, contacta a una persona de confianza, llama al 911 si estás en peligro inmediato o abre los contactos de ayuda. Si ya te encuentras a salvo y deseas empezar de cero, pulsa «Iniciar nueva conversación»."
+  }
+}

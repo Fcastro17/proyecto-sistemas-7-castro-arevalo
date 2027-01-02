@@ -367,6 +367,78 @@ input:focus-visible {
   display: none;
 }
 
+.mensaje-crisis {
+  align-self: flex-start;
+  max-width: 94%;
+  background-color: var(--color-peligro-suave);
+  color: #7f1d1d;
+  border: 1px solid #fecaca;
+  border-left: 5px solid var(--color-peligro);
+  border-bottom-left-radius: 4px;
+}
+
+.mensaje-limite {
+  align-self: flex-start;
+  max-width: 92%;
+  background-color: #fffbeb;
+  color: #78350f;
+  border: 1px solid #fde68a;
+  border-left: 5px solid #b45309;
+  border-bottom-left-radius: 4px;
+}
+
+.mensaje-titulo {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.98rem;
+}
+
+.lista-pasos {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+  font-size: 0.93rem;
+}
+
+.lista-pasos li {
+  margin-bottom: 0.3rem;
+}
+
+.mensaje-cierre {
+  margin-top: 0.45rem !important;
+  font-size: 0.9rem !important;
+  color: var(--color-texto-suave);
+}
+
+.acciones-mensaje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.btn-inline {
+  min-height: 38px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  border: none;
+  background-color: var(--color-primario);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.mensaje-crisis .btn-inline {
+  background-color: var(--color-peligro);
+}
+
+.btn-inline-secundario {
+  background-color: #ffffff !important;
+  color: var(--color-texto) !important;
+  border: 1px solid var(--color-borde);
+}
+
 .chips-rapidos {
   display: flex;
   flex-wrap: wrap;

@@ -11,7 +11,7 @@
 
 **Fecha:** 2 de enero de 2027  
 **Historias XP cubiertas:** `HU-01`, `HU-02`, `HU-03`, `HU-04`  
-**Estado:** Implementado — pendiente de verificación manual y commit (`v0.3-chat-base`).
+**Estado:** Probado (PC y teléfono) y subido a GitHub (`v0.3-chat-base`).
 
 ### Archivos creados
 
@@ -43,9 +43,37 @@ Luego abrir `http://localhost:8000` en el navegador (por ejemplo, Brave).
 
 ### Lista de verificación manual (`v0.3-chat-base`)
 
-- [ ] Al elegir **"No, soy menor de 18 años"**, se muestra la pantalla de límite de edad y no se abre el chat.
-- [ ] Al entrar con **18+ SIN marcar consentimiento**, el badge indica **"Solo sesión"** y al recargar la página no se conserva el historial.
-- [ ] Al entrar con **18+ CON consentimiento**, el badge indica **"Guardado local"** y al recargar la página se conserva el historial.
-- [ ] Al escribir `<b>hola</b>` o `<script>alert(1)</script>`, aparece como texto literal inofensivo (no se ejecuta ni aplica formato HTML).
-- [ ] Al pulsar **"Borrar"**, se limpian los mensajes de pantalla y de `localStorage`.
-- [ ] Al pulsar **"Ayuda"** o el chip **"Contactos"**, se abre el modal con el directorio preliminar y se cierra con `X`, botón o tecla `Escape`.
+- [x] Al elegir **"No, soy menor de 18 años"**, se muestra la pantalla de límite de edad y no se abre el chat.
+- [x] Al entrar con **18+ SIN marcar consentimiento**, el badge indica **"Solo sesión"** y al recargar la página no se conserva el historial.
+- [x] Al entrar con **18+ CON consentimiento**, el badge indica **"Guardado local"** y al recargar la página se conserva el historial.
+- [x] Al escribir `<b>hola</b>` o `<script>alert(1)</script>`, aparece como texto literal inofensivo (no se ejecuta ni aplica formato HTML).
+- [x] Al pulsar **"Borrar"**, se limpian los mensajes de pantalla y de `localStorage`.
+- [x] Al pulsar **"Ayuda"** o el chip **"Contactos"**, se abre el modal con el directorio preliminar y se cierra con `X`, botón o tecla `Escape`.
+
+---
+
+## Incremento 2: Capa 1 de Riesgo, Motor PAP y Datos JSON (`v0.4-cerebro-pap`)
+
+**Fecha:** 2 de enero de 2027  
+**Historias XP cubiertas:** `HU-05`, `HU-06`, `HU-07`, `HU-08`, `HU-10`  
+**Estado:** Implementado — pendiente de pruebas manuales con casos ficticios y commit (`v0.4-cerebro-pap`).
+
+### Archivos creados y actualizados
+
+| Archivo | Responsabilidad |
+|---|---|
+| `data/contactos.json` | Directorio desacoplado del código (emergencia 911, líneas nacionales de Venezuela y referencia local Coro/Falcón, marcados con `"verificado": false`). |
+| `data/riesgo.json` | Equivalencias ortográficas/modismos venezolanos, categorías críticas y mensajes fijos de derivación (borrador pendiente de revisión psicológica). |
+| `data/respuestas-pap.json` | Intenciones de estrés académico, 3 técnicas guiadas paso a paso (`respiración 4-4-6`, `pausa activa`, `organización por bloques`), reglas de fuera de alcance y reencuadre. |
+| `js/riskDetector.js` | **Capa 1 (100% offline):** `normalizarTexto()` en 5 pasos + `evaluarRiesgo()` con respaldo embebido por si falla el JSON. |
+| `js/papEngine.js` | Motor conversacional PAP (Manual ABCDE): prioriza fuera de alcance, técnicas guiadas, intenciones académicas y mensaje no comprendido. |
+| `js/chatController.js` | Orquestador que garantiza el orden obligatorio: **1. Capa 1 de riesgo -> 2. Motor PAP -> 3. StorageRepository**. Bloquea el flujo normal en modo crisis. |
+| `js/ui.js`, `css/styles.css`, `js/app.js` | Carga asíncrona (`fetch` + `async/await` + `Promise.all`), chips dinámicos, tarjetas de crisis/límite y pasos numerados usando siempre `textContent`. |
+
+### Lista de verificación manual con casos ficticios (`v0.4-cerebro-pap`)
+
+- [ ] **Estrés académico:** *"Tengo tres exámenes esta semana y estoy muy nervioso"* -> validación empática y sugerencia de técnicas.
+- [ ] **Técnica guiada:** pulsar **"Respiración 4-4-6"** (o escribir *"respiracion"*) -> muestra lista numerada de 5 pasos.
+- [ ] **Fuera de alcance:** *"¿Qué pastilla me recomiendas para los exámenes?"* -> avisa límites sin diagnosticar ni medicar y muestra botón a contactos.
+- [ ] **Capa 1 con errores/modismos:** *"xq ya nooo puedooo masss"* o *"kiero desaparecer"* -> activa tarjeta roja de derivación (`911`, persona de confianza, contactos y botón de reinicio) y mantiene bloqueo de seguridad.
+- [ ] **Mensaje no comprendido:** *"asdfgh"* -> reencuadra amablemente y muestra botones rápidos.

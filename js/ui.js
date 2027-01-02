@@ -38,24 +38,89 @@ export function actualizarBadgeModo(textoModo) {
 }
 
 /**
- * Agrega una burbuja de mensaje al chat de forma segura (textContent).
+ * Agrega una burbuja de mensaje al chat de forma segura (createElement + textContent).
+ * Soporta mensajes normales, pasos numerados, avisos de límite y alertas de crisis.
  */
-export function agregarMensaje({ emisor, texto, hora }) {
+export function agregarMensaje(msg, callbacks = {}) {
   const lista = document.getElementById("lista-mensajes");
-  if (!lista) return;
+  if (!lista || !msg) return;
 
+  const { emisor, tipo, titulo, texto, pasos, cierre, hora } = msg;
   const articulo = document.createElement("article");
-  const claseEmisor =
-    emisor === "usuario"
-      ? "mensaje-usuario"
-      : emisor === "sistema"
-      ? "mensaje-sistema"
-      : "mensaje-bot";
-  articulo.className = `mensaje ${claseEmisor}`;
+
+  let claseTipo = "mensaje-bot";
+  if (tipo === "crisis") {
+    claseTipo = "mensaje-crisis";
+  } else if (tipo === "limite") {
+    claseTipo = "mensaje-limite";
+  } else if (emisor === "usuario") {
+    claseTipo = "mensaje-usuario";
+  } else if (emisor === "sistema") {
+    claseTipo = "mensaje-sistema";
+  }
+  articulo.className = `mensaje ${claseTipo}`;
+
+  if (titulo) {
+    const cabecera = document.createElement("strong");
+    cabecera.className = "mensaje-titulo";
+    cabecera.textContent = titulo;
+    articulo.appendChild(cabecera);
+  }
 
   const parrafo = document.createElement("p");
-  parrafo.textContent = texto;
+  parrafo.textContent = texto || "";
   articulo.appendChild(parrafo);
+
+  if (Array.isArray(pasos) && pasos.length > 0) {
+    const ol = document.createElement("ol");
+    ol.className = "lista-pasos";
+    for (const paso of pasos) {
+      const li = document.createElement("li");
+      li.textContent = paso;
+      ol.appendChild(li);
+    }
+    articulo.appendChild(ol);
+  }
+
+  if (cierre) {
+    const pCierre = document.createElement("p");
+    pCierre.className = "mensaje-cierre";
+    pCierre.textContent = cierre;
+    articulo.appendChild(pCierre);
+  }
+
+  if (msg.mostrarBotonContactos || msg.mostrarBotonReiniciar) {
+    const acciones = document.createElement("div");
+    acciones.className = "acciones-mensaje";
+
+    if (msg.mostrarBotonContactos) {
+      const btnAyuda = document.createElement("button");
+      btnAyuda.type = "button";
+      btnAyuda.className = "btn-inline";
+      btnAyuda.textContent = "Ver contactos de ayuda";
+      btnAyuda.addEventListener("click", () => {
+        if (typeof callbacks.onVerContactos === "function") {
+          callbacks.onVerContactos();
+        }
+      });
+      acciones.appendChild(btnAyuda);
+    }
+
+    if (msg.mostrarBotonReiniciar) {
+      const btnReiniciar = document.createElement("button");
+      btnReiniciar.type = "button";
+      btnReiniciar.className = "btn-inline btn-inline-secundario";
+      btnReiniciar.textContent = "Iniciar nueva conversación";
+      btnReiniciar.addEventListener("click", () => {
+        if (typeof callbacks.onReiniciar === "function") {
+          callbacks.onReiniciar();
+        }
+      });
+      acciones.appendChild(btnReiniciar);
+    }
+
+    articulo.appendChild(acciones);
+  }
 
   if (hora) {
     const marcaHora = document.createElement("span");
@@ -66,6 +131,31 @@ export function agregarMensaje({ emisor, texto, hora }) {
 
   lista.appendChild(articulo);
   lista.scrollTop = lista.scrollHeight;
+}
+
+/**
+ * Actualiza los botones de acceso rápido según el estado del chat.
+ */
+export function actualizarChips(listaChips) {
+  const contenedor = document.getElementById("chips-rapidos");
+  if (!contenedor || !Array.isArray(listaChips)) return;
+
+  contenedor.replaceChildren();
+
+  for (const item of listaChips) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = item.accion === "ayuda" ? "chip chip-ayuda" : "chip";
+    boton.textContent = item.etiqueta;
+
+    if (item.accion) {
+      boton.dataset.accion = item.accion;
+    } else if (item.texto) {
+      boton.dataset.texto = item.texto;
+    }
+
+    contenedor.appendChild(boton);
+  }
 }
 
 /**

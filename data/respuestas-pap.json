@@ -1,0 +1,149 @@
+{
+  "version": "1.0-borrador",
+  "notaRevision": "Pendiente de validación por asesor(a) externo(a) de psicología antes de v1.0.",
+  "bienvenidaChat": "Hola. Soy un chatbot de apoyo inicial en Primeros Auxilios Psicológicos. No soy un terapeuta ni sustituyo a un profesional, pero puedo escucharte y ofrecerte técnicas sencillas para el estrés académico o la ansiedad leve. ¿Qué tienes en mente hoy?",
+  "chipsIniciales": [
+    {
+      "etiqueta": "Exámenes",
+      "texto": "Tengo estrés por mis exámenes"
+    },
+    {
+      "etiqueta": "Entregas",
+      "texto": "Tengo muchas entregas acumuladas"
+    },
+    {
+      "etiqueta": "Respiración",
+      "texto": "Quiero probar una técnica de respiración"
+    },
+    {
+      "etiqueta": "Contactos",
+      "accion": "ayuda"
+    }
+  ],
+  "fueraDeAlcance": {
+    "palabrasClave": [
+      "diagnostico",
+      "diagnosticar",
+      "diagnostica",
+      "trastorno",
+      "depresion clinica",
+      "bipolar",
+      "esquizofrenia",
+      "toc",
+      "tdah",
+      "pastilla",
+      "pastillas",
+      "medicamento",
+      "medicamentos",
+      "medicina",
+      "dosis",
+      "receta",
+      "recetar",
+      "ansiolitico",
+      "antidepresivo",
+      "clonazepam",
+      "alprazolam",
+      "diazepam",
+      "fluoxetina",
+      "sertralina",
+      "duelo",
+      "fallecio",
+      "murio mi",
+      "trauma",
+      "abuso",
+      "abusaron",
+      "adiccion",
+      "droga",
+      "drogas",
+      "alcoholismo",
+      "terapia psicologica"
+    ],
+    "respuesta": "Gracias por confiar en escribirlo. Sin embargo, ese tema está fuera de mi alcance: soy un chatbot de apoyo básico para estrés académico y ansiedad leve, por lo que no puedo diagnosticar, recomendar medicamentos ni atender situaciones clínicas complejas (como trastornos, duelo, trauma, abuso o adicciones). Te recomiendo conversar con un profesional de la salud mental; puedes revisar las opciones disponibles pulsando «Ver contactos de ayuda»."
+  },
+  "tecnicas": {
+    "respiracion": {
+      "nombre": "Respiración controlada 4-4-6",
+      "palabrasClave": ["respiracion", "respirar", "calmarme", "calma", "aire"],
+      "intro": "Esta técnica breve ayuda a bajar la activación física cuando sientes nervios o tensión. Intenta seguir estos pasos a tu ritmo:",
+      "pasos": [
+        "Siéntate cómodo, apoya los pies en el suelo y suelta los hombros.",
+        "Inhala suavemente por la nariz contando despacio hasta 4.",
+        "Sostén el aire con calma contando hasta 4.",
+        "Exhala lento por la boca contando hasta 6.",
+        "Repite este ciclo 3 veces seguidas."
+      ],
+      "cierre": "Cuando termines, nota si tus hombros o tu respiración se sienten un poco más tranquilos. Si quieres, podemos probar otra técnica o conversar sobre qué te preocupa."
+    },
+    "pausa_activa": {
+      "nombre": "Pausa breve de descarga (5 minutos)",
+      "palabrasClave": ["pausa", "pausa activa", "descanso", "descansar", "desconectar"],
+      "intro": "Cuando la mente está saturada, insistir a la fuerza suele cansar más. Prueba esta pausa corta:",
+      "pasos": [
+        "Aléjate unos minutos de la pantalla, el teléfono o los apuntes.",
+        "Toma un vaso de agua y estira suavemente cuello, brazos y espalda.",
+        "Mira un punto lejano durante 20 segundos para descansar la vista.",
+        "Antes de volver, elige solo una tarea pequeña y concreta para retomar."
+      ],
+      "cierre": "Una pausa breve no es perder tiempo: te ayuda a regresar con más claridad."
+    },
+    "organizacion": {
+      "nombre": "Organización por bloques cortos",
+      "palabrasClave": ["organizacion", "organizar", "organizarme", "planificar", "prioridades", "bloques"],
+      "intro": "Cuando sientes que todo se acumula, dividir el trabajo reduce mucho la presión. Prueba este esquema simple:",
+      "pasos": [
+        "Anota únicamente las 2 o 3 tareas más urgentes de hoy.",
+        "Elige la primera y divídela en un paso concreto de 15 a 25 minutos.",
+        "Trabaja solo en ese paso (silencia distracciones si puedes).",
+        "Al terminar el bloque, descansa 5 minutos y decide el siguiente paso."
+      ],
+      "cierre": "No necesitas terminarlo todo hoy: avanzar un bloque pequeño ya es progreso real."
+    }
+  },
+  "intenciones": [
+    {
+      "id": "estres_examenes",
+      "palabrasClave": ["examen", "examenes", "parcial", "parciales", "evaluacion", "prueba", "reprobar", "raspar", "nota", "notas", "estudiar"],
+      "respuestaEmpatica": "Es comprensible sentir presión cuando se acerca una evaluación o examen. Que te importe cómo te va no significa que no puedas lograrlo. ¿Te gustaría bajar la tensión con respiración o prefieres organizar tu repaso paso a paso?",
+      "opcionesSugeridas": ["respiracion", "organizacion", "pausa_activa"]
+    },
+    {
+      "id": "sobrecarga_entregas",
+      "palabrasClave": ["entrega", "entregas", "proyecto", "proyectos", "tarea", "tareas", "informe", "tesis", "muchas cosas", "no me da tiempo", "acumuladas"],
+      "respuestaEmpatica": "Cuando se juntan varias entregas a la vez es normal sentirse sobrepasado. Quitarle peso empieza por ordenar una cosa a la vez. ¿Qué técnica te viene mejor ahora?",
+      "opcionesSugeridas": ["organizacion", "pausa_activa", "respiracion"]
+    },
+    {
+      "id": "nervios_exposiciones",
+      "palabrasClave": ["exposicion", "exponer", "hablar en publico", "defensa", "presentacion", "nervios", "nervioso", "nerviosa", "ansiedad", "ansioso", "ansiosa", "tenso", "tensa"],
+      "respuestaEmpatica": "Sentir nervios o tensión ante una exposición o reto académico es muy frecuente. Podemos ayudar a que el cuerpo baje revoluciones antes de continuar. ¿Cuál opción quieres probar?",
+      "opcionesSugeridas": ["respiracion", "pausa_activa", "organizacion"]
+    },
+    {
+      "id": "agotamiento_academico",
+      "palabrasClave": ["cansado", "cansada", "agotado", "agotada", "agotamiento", "exhausto", "sin dormir", "trasnocho", "desvelado", "estres", "estresado", "estresada", "abrumado", "abrumada"],
+      "respuestaEmpatica": "Se nota que vienes cargando bastante cansancio. El agotamiento también afecta cómo pensamos y estudiamos, así que merece una pausa. ¿Quieres empezar por una pausa breve o por respiración?",
+      "opcionesSugeridas": ["pausa_activa", "respiracion", "organizacion"]
+    },
+    {
+      "id": "bloqueo_procrastinacion",
+      "palabrasClave": ["bloqueado", "bloqueada", "no me concentro", "concentrarme", "procrastino", "procrastinando", "no avanzo", "en blanco"],
+      "respuestaEmpatica": "Bloquearse o costar concentrarse pasa mucho cuando hay presión encima. No te juzgues por eso: dar un paso diminuto suele destrabar el inicio. ¿Probamos organizar un bloque corto o hacer una pausa?",
+      "opcionesSugeridas": ["organizacion", "pausa_activa", "respiracion"]
+    },
+    {
+      "id": "saludo",
+      "palabrasClave": ["hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "hey"],
+      "respuestaEmpatica": "¡Hola! Me alegra saludarte. Puedes contarme cómo te sientes con tus estudios (exámenes, entregas, cansancio o nervios) o elegir una de estas opciones rápidas:",
+      "opcionesSugeridas": ["estres_examenes", "sobrecarga_entregas", "respiracion"]
+    },
+    {
+      "id": "agradecimiento_mejoria",
+      "palabrasClave": ["gracias", "me siento mejor", "mejor", "me ayudo", "me sirvio", "genial", "listo"],
+      "respuestaEmpatica": "Me alegra mucho leer que te sirvió. Recuerda que puedes volver a usar estas técnicas cuando las necesites y también apoyarte en amigos, familia o profesionales si el estrés continúa. ¡Mucho ánimo con tus estudios!",
+      "opcionesSugeridas": ["respiracion", "organizacion", "ver_contactos"]
+    }
+  ],
+  "noComprendido": {
+    "respuesta": "No estoy seguro de haber entendido del todo. Cuéntame un poco más con palabras sencillas sobre lo que te está estresando en tus estudios, o elige una de estas opciones:"
+  }
+}

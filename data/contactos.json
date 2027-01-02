@@ -1,0 +1,78 @@
+{
+  "version": "1.0-borrador",
+  "ultimaRevision": "2026-12-25",
+  "notaVerificacion": "Contactos preliminares recopilados de fuentes públicas. Todos deben verificarse directamente antes de publicar v1.0.",
+  "grupos": [
+    {
+      "titulo": "Emergencia inmediata (24/7)",
+      "items": [
+        {
+          "nombre": "VEN 911",
+          "canal": "911",
+          "horario": "24 horas, todos los días",
+          "nota": "Complementar siempre avisando a una persona de confianza.",
+          "verificado": false
+        }
+      ]
+    },
+    {
+      "titulo": "Líneas y fundaciones nacionales (Venezuela)",
+      "items": [
+        {
+          "nombre": "Línea de Ayuda Psicológica (LAPSI) - FPV",
+          "canal": "+58 424-290-7338",
+          "horario": "Vie–dom, 8:00 a. m. – 8:00 p. m.",
+          "nota": "Gratuita (solo costo de llamada).",
+          "verificado": false
+        },
+        {
+          "nombre": "Psicólogos Sin Fronteras Venezuela (PSF-V)",
+          "canal": "(0414) 285-1782 / (0412) 550-7600 / (0424) 292-5604",
+          "horario": "Confirmar horario vigente",
+          "nota": "Asistencia psicosocial y PAP gratuitos. IG: @psfvenezuela.",
+          "verificado": false
+        },
+        {
+          "nombre": "Primeros Auxilios Psicológicos - UCAB",
+          "canal": "(0414) 121-7882 / (0424) 172-3981",
+          "horario": "Confirmar horario vigente",
+          "nota": "Telefónico gratuito, anónimo y confidencial.",
+          "verificado": false
+        },
+        {
+          "nombre": "Aquí Estoy Chat",
+          "canal": "WhatsApp vía aquiestoy.chat",
+          "horario": "Mensajería en español",
+          "nota": "Acompañamiento emocional gratuito y anónimo.",
+          "verificado": false
+        },
+        {
+          "nombre": "0800-MUJERES (INAMUJER)",
+          "canal": "0800-685-3737",
+          "horario": "24/7",
+          "nota": "Atención telefónica especializada para mujeres.",
+          "verificado": false
+        }
+      ]
+    },
+    {
+      "titulo": "Referencia local (Coro / Estado Falcón)",
+      "items": [
+        {
+          "nombre": "Hospital Universitario de Coro \"Dr. Alfredo Van Grieken\"",
+          "canal": "(0268) 251-6433",
+          "horario": "Emergencia 24 h (confirmar consulta externa)",
+          "nota": "Av. El Tenis con Av. Santa Rosa, Coro.",
+          "verificado": false
+        },
+        {
+          "nombre": "Colegio de Psicólogos del Estado Falcón (FPV)",
+          "canal": "+58 424-649-8831 / comitedepsicologiafalcon@gmail.com",
+          "horario": "Confirmar horario",
+          "nota": "Enlace con psicólogos federados en Falcón. IG: @psicofalcongremio.",
+          "verificado": false
+        }
+      ]
+    }
+  ]
+}
