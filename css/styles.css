@@ -1,0 +1,547 @@
+/* Variables globales: cambiar un valor aquí actualiza toda la aplicación */
+:root {
+  --color-fondo: #eef4f6;
+  --color-superficie: #ffffff;
+  --color-primario: #2c7a7b;
+  --color-primario-oscuro: #235e5f;
+  --color-primario-suave: #e6f4f4;
+  --color-texto: #1e293b;
+  --color-texto-suave: #475569;
+  --color-borde: #cbd5e1;
+  --color-peligro: #b91c1c;
+  --color-peligro-suave: #fef2f2;
+  --color-burbuja-bot: #f1f5f9;
+  --color-burbuja-usuario: #2c7a7b;
+  --radio: 12px;
+  --sombra: 0 4px 16px rgba(15, 23, 42, 0.08);
+  --fuente: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.5;
+}
+
+/* Contenedor mobile-first centrado en pantallas grandes */
+.app-shell {
+  width: 100%;
+  max-width: 520px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background-color: var(--color-superficie);
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+}
+
+.vista {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Accesibilidad: foco visible y texto solo para lectores de pantalla */
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #38b2ac;
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ===== Vista 1: Bienvenida ===== */
+.vista-bienvenida,
+.vista-menor-edad {
+  padding: 1.25rem;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.bienvenida-header h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  color: var(--color-primario-oscuro);
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0;
+  color: var(--color-texto-suave);
+  font-size: 0.95rem;
+}
+
+.aviso-limites {
+  background-color: var(--color-primario-suave);
+  border-left: 4px solid var(--color-primario);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  font-size: 0.92rem;
+}
+
+.aviso-limites p {
+  margin: 0 0 0.45rem;
+}
+
+.aviso-limites ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.aviso-limites li {
+  margin-bottom: 0.35rem;
+}
+
+.form-bienvenida {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.grupo-edad {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 0.85rem 1rem;
+  margin: 0;
+}
+
+.grupo-edad legend {
+  font-weight: 600;
+  padding: 0 0.35rem;
+}
+
+.opcion-radio {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.opcion-radio input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primario);
+}
+
+.bloque-privacidad {
+  background-color: #f8fafc;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 0.85rem 1rem;
+}
+
+.check-privacidad {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.94rem;
+}
+
+.check-privacidad input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  accent-color: var(--color-primario);
+}
+
+.nota-privacidad {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  color: var(--color-texto-suave);
+}
+
+.mensaje-error {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  background-color: var(--color-peligro-suave);
+  color: var(--color-peligro);
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  font-size: 0.9rem;
+}
+
+.acciones-bienvenida {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+/* Botones generales (altura mínima de 44 px para uso táctil) */
+.btn {
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radio);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+
+.btn-primario {
+  background-color: var(--color-primario);
+  color: #ffffff;
+}
+
+.btn-primario:hover {
+  background-color: var(--color-primario-oscuro);
+}
+
+.btn-secundario {
+  background-color: #ffffff;
+  color: var(--color-primario-oscuro);
+  border: 1.5px solid var(--color-primario);
+}
+
+.btn-secundario:hover {
+  background-color: var(--color-primario-suave);
+}
+
+/* ===== Vista 2: Menor de 18 años ===== */
+.tarjeta-info {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.tarjeta-info h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: var(--color-primario-oscuro);
+}
+
+.tarjeta-info p {
+  margin: 0;
+}
+
+/* ===== Vista 3: Chat ===== */
+.vista-chat {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  background-color: var(--color-primario);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.chat-titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.chat-titulo h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.badge-modo {
+  font-size: 0.72rem;
+  opacity: 0.92;
+}
+
+.chat-acciones {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn-header {
+  min-height: 38px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-header:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.btn-borrar {
+  background-color: rgba(185, 28, 28, 0.85);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.btn-borrar:hover {
+  background-color: var(--color-peligro);
+}
+
+.chat-mensajes {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background-color: #f8fafc;
+}
+
+.mensaje {
+  max-width: 85%;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radio);
+  overflow-wrap: break-word;
+}
+
+.mensaje p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.mensaje-hora {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.72rem;
+  opacity: 0.75;
+  text-align: right;
+}
+
+.mensaje-bot {
+  align-self: flex-start;
+  background-color: var(--color-burbuja-bot);
+  color: var(--color-texto);
+  border: 1px solid #e2e8f0;
+  border-bottom-left-radius: 4px;
+}
+
+.mensaje-usuario {
+  align-self: flex-end;
+  background-color: var(--color-burbuja-usuario);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.mensaje-sistema {
+  align-self: center;
+  max-width: 92%;
+  background-color: #e2e8f0;
+  color: var(--color-texto-suave);
+  font-size: 0.82rem;
+  text-align: center;
+  padding: 0.4rem 0.75rem;
+}
+
+.mensaje-sistema .mensaje-hora {
+  display: none;
+}
+
+.chips-rapidos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem;
+  background-color: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-primario);
+  background-color: var(--color-primario-suave);
+  color: var(--color-primario-oscuro);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.chip:hover {
+  background-color: #d2ebeb;
+}
+
+.chip-ayuda {
+  border-color: #9a3412;
+  background-color: #fff7ed;
+  color: #9a3412;
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  background-color: #ffffff;
+  border-top: 1px solid var(--color-borde);
+  flex-shrink: 0;
+}
+
+#input-mensaje {
+  flex: 1;
+  min-height: 44px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  font-size: 0.96rem;
+  font-family: inherit;
+  min-width: 0;
+}
+
+.btn-enviar {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: none;
+  border-radius: var(--radio);
+  background-color: var(--color-primario);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.btn-enviar:hover {
+  background-color: var(--color-primario-oscuro);
+}
+
+/* ===== Modal de contactos ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 100;
+}
+
+.modal-caja {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88dvh;
+  background-color: #ffffff;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  background-color: var(--color-primario);
+  color: #ffffff;
+}
+
+.modal-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.btn-cerrar {
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: transparent;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.modal-cuerpo {
+  padding: 0.9rem 1rem;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.nota-verificacion {
+  margin: 0 0 0.85rem;
+  padding: 0.65rem 0.8rem;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  color: #78350f;
+}
+
+.grupo-contacto {
+  margin-bottom: 1rem;
+}
+
+.grupo-contacto h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.98rem;
+  color: var(--color-primario-oscuro);
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 0.25rem;
+}
+
+.item-contacto {
+  padding: 0.55rem 0.65rem;
+  margin-bottom: 0.45rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.item-contacto strong {
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.item-contacto p {
+  margin: 0.12rem 0;
+  color: var(--color-texto-suave);
+}
+
+.modal-footer {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-footer .btn {
+  width: 100%;
+}

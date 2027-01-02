@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apoyo PAP Universitario — Chatbot de Primeros Auxilios Psicológicos</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Vista 1: Bienvenida, límites, mayoría de edad (18+) y consentimiento -->
+    <section id="vista-bienvenida" class="vista vista-bienvenida" aria-labelledby="titulo-bienvenida">
+      <header class="bienvenida-header">
+        <h1 id="titulo-bienvenida">Apoyo PAP Universitario</h1>
+        <p class="subtitulo">Chatbot de Primeros Auxilios Psicológicos</p>
+      </header>
+
+      <div class="aviso-limites">
+        <p><strong>Antes de comenzar, ten en cuenta:</strong></p>
+        <ul>
+          <li>Soy un <strong>chatbot automatizado</strong> de apoyo inicial para el <strong>estrés académico y la ansiedad leve</strong>, dirigido a estudiantes universitarios mayores de 18 años.</li>
+          <li><strong>No soy un terapeuta</strong> ni reemplazo la atención de un profesional de salud mental.</li>
+          <li>No realizo diagnósticos ni recomiendo medicamentos.</li>
+          <li>Si te encuentras en peligro inmediato o en una crisis grave, busca ayuda humana de inmediato (<strong>911</strong> o una persona de confianza).</li>
+        </ul>
+      </div>
+
+      <form id="form-bienvenida" class="form-bienvenida" novalidate>
+        <fieldset class="grupo-edad">
+          <legend>¿Tienes 18 años o más?</legend>
+          <label class="opcion-radio">
+            <input type="radio" name="mayorEdad" value="si">
+            <span>Sí, tengo 18 años o más</span>
+          </label>
+          <label class="opcion-radio">
+            <input type="radio" name="mayorEdad" value="no">
+            <span>No, soy menor de 18 años</span>
+          </label>
+        </fieldset>
+
+        <div class="bloque-privacidad">
+          <label class="check-privacidad">
+            <input type="checkbox" id="check-consentimiento">
+            <span>Autorizo guardar el historial de este chat en este dispositivo.</span>
+          </label>
+          <p class="nota-privacidad">No marques esta opción si usas un teléfono o computador compartido.</p>
+        </div>
+
+        <p id="error-bienvenida" class="mensaje-error" role="alert" hidden></p>
+
+        <div class="acciones-bienvenida">
+          <button type="submit" class="btn btn-primario">Comenzar chat</button>
+          <button type="button" id="btn-ayuda-inicio" class="btn btn-secundario">Ver contactos de ayuda</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Vista 2: Límite por edad (<18 años) -->
+    <section id="vista-menor-edad" class="vista vista-menor-edad" aria-labelledby="titulo-menor" hidden>
+      <div class="tarjeta-info">
+        <h1 id="titulo-menor">Información importante</h1>
+        <p>Este espacio está pensado únicamente para estudiantes universitarios <strong>mayores de 18 años</strong>.</p>
+        <p>Si estás pasando por un momento difícil o sientes estrés, te animamos a conversar con una persona adulta de confianza (familiar, docente u orientador) o acudir a un servicio profesional de salud mental.</p>
+        <div class="acciones-bienvenida">
+          <button type="button" id="btn-ayuda-menor" class="btn btn-primario">Ver contactos de ayuda</button>
+          <button type="button" id="btn-volver-inicio" class="btn btn-secundario">Volver al inicio</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vista 3: Pantalla principal de chat -->
+    <section id="vista-chat" class="vista vista-chat" aria-label="Chat de apoyo" hidden>
+      <header class="chat-header">
+        <div class="chat-titulo">
+          <h1>Apoyo PAP</h1>
+          <span id="badge-modo" class="badge-modo">Solo sesión</span>
+        </div>
+        <div class="chat-acciones">
+          <button type="button" id="btn-ayuda-chat" class="btn-header btn-ayuda">Ayuda</button>
+          <button type="button" id="btn-borrar-historial" class="btn-header btn-borrar">Borrar</button>
+        </div>
+      </header>
+
+      <main id="lista-mensajes" class="chat-mensajes" aria-live="polite" aria-label="Conversación del chat"></main>
+
+      <div id="chips-rapidos" class="chips-rapidos" aria-label="Opciones rápidas">
+        <button type="button" class="chip" data-texto="Tengo estrés por mis exámenes">Exámenes</button>
+        <button type="button" class="chip" data-texto="Tengo muchas entregas acumuladas">Entregas</button>
+        <button type="button" class="chip" data-texto="Quiero probar una técnica de respiración">Respiración</button>
+        <button type="button" class="chip chip-ayuda" data-accion="ayuda">Contactos</button>
+      </div>
+
+      <form id="form-chat" class="chat-form">
+        <label class="sr-only" for="input-mensaje">Escribe tu mensaje</label>
+        <input
+          id="input-mensaje"
+          type="text"
+          placeholder="Escribe cómo te sientes..."
+          autocomplete="off"
+          maxlength="500"
+          required
+        >
+        <button type="submit" class="btn-enviar">Enviar</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Modal accesible: Directorio de contactos de ayuda -->
+  <div id="modal-contactos" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-contactos" hidden>
+    <div class="modal-caja">
+      <header class="modal-header">
+        <h2 id="titulo-modal-contactos">Contactos de ayuda</h2>
+        <button type="button" id="btn-cerrar-modal" class="btn-cerrar" aria-label="Cerrar ventana de contactos">X</button>
+      </header>
+      <div class="modal-cuerpo">
+        <p class="nota-verificacion">
+          <strong>Nota:</strong> directorio preliminar recopilado de fuentes públicas. Todos los números deben verificarse directamente antes de publicar la versión final (v1.0).
+        </p>
+        <div id="contenido-contactos"></div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" id="btn-volver-chat" class="btn btn-primario">Cerrar</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Módulo ES6 principal (requiere abrir la app desde un servidor local, ej. localhost:8000) -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
