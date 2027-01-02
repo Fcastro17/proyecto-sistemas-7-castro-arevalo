@@ -85,7 +85,7 @@ Luego abrir `http://localhost:8000` en el navegador (por ejemplo, Brave).
 **Fecha:** 2 de enero de 2027  
 **Historia XP cubierta:** `HU-09`  
 **Requerimientos:** `RF-12`, `RNF-05`, `RNF-08`  
-**Estado:** Implementado — pendiente de prueba offline en `localhost` y commit (`v0.5-mvp-pwa`).
+**Estado:** Probado offline con HTTPS en teléfono (GitHub Pages) y subido a GitHub (`v0.5-mvp-pwa`). **Fase 4 (Desarrollo del MVP) completada.**
 
 ### Archivos creados y actualizados
 
@@ -99,7 +99,32 @@ Luego abrir `http://localhost:8000` en el navegador (por ejemplo, Brave).
 
 ### Lista de verificación manual offline (`v0.5-mvp-pwa`)
 
-- [ ] Abrir `http://localhost:8000` en Brave con el servidor encendido y esperar 2 segundos.
-- [ ] Apagar el servidor en la terminal (`Ctrl + C`) y recargar `http://localhost:8000` con `F5`: la app sigue abriendo completa.
-- [ ] Sin servidor activo, comprobar que funcionan las técnicas PAP y la Capa 1 de riesgo (`"kiero desaparecer"`).
-- [ ] Verificar que desaparece el error `404 /favicon.ico` y que aparece la opción de instalar la app en Brave (cuando se publique con HTTPS en Fase 6 también funcionará en el teléfono).
+- [x] Abrir `http://localhost:8000` en Brave con el servidor encendido y esperar 2 segundos.
+- [x] Apagar el servidor en la terminal (`Ctrl + C`) y recargar `http://localhost:8000` con `F5`: la app sigue abriendo completa.
+- [x] Sin servidor activo, comprobar que funcionan las técnicas PAP y la Capa 1 de riesgo (`"kiero desaparecer"`).
+- [x] Verificar que desaparece el error `404 /favicon.ico` y que aparece la opción de instalar la app en Brave (y probado offline con HTTPS en teléfono mediante GitHub Pages).
+
+---
+
+## Incremento 3.1 (Mejora UX): Guía Visual de Respiración (`v0.6-respiracion-guiada`)
+
+**Fecha:** 2 de enero de 2027  
+**Requerimientos relacionados:** `RF-08`, `RNF-01`, `RNF-02`, `RNF-04`, `RNF-05`  
+**Estado:** Implementado — pendiente de prueba manual y commit (`v0.6-respiracion-guiada`).
+
+### Archivos creados y actualizados
+
+| Archivo | Responsabilidad |
+|---|---|
+| `js/breathingGuide.js` | Módulo aislado con temporizador limpio (`setInterval` + `clearInterval`), 2 ritmos (`Suave 4-6` sin retención y `Clásico 4-4-6`), animación suave del círculo y sonido ambiental opcional generado con **Web Audio API** (0 KB de MP3, sin copyright y 100% offline). |
+| `index.html` y `css/styles.css` | Modal `#modal-respiracion` con **advertencia de salud visible** (asma, afecciones respiratorias/cardíacas, mareo o falta de aire), círculo animado, soporte `prefers-reduced-motion` y controles táctiles amplios. |
+| `js/papEngine.js`, `js/chatController.js`, `js/ui.js`, `js/app.js` | Botón **`Abrir guía visual de respiración`** mostrado únicamente al ofrecer la técnica de respiración (nunca en derivación de crisis ni fuera de alcance). |
+| `sw.js` | Actualización de `CACHE_NAME` a **`pap-chatbot-v2`** e inclusión de `./js/breathingGuide.js` para refrescar automáticamente el caché offline. |
+
+### Lista de verificación manual (`v0.6-respiracion-guiada`)
+
+- [ ] Al pedir respiración (o tocar chip **`Respiración`**), aparece el botón **`Abrir guía visual de respiración`**.
+- [ ] Antes de iniciar, se lee claramente el aviso de salud (asma, condiciones respiratorias/cardíacas, mareo o falta de aire).
+- [ ] Probar **Suave 4-6** (sin retención) y **Clásico 4-4-6**: el círculo crece/pausa/encoge al ritmo del contador por 3 ciclos.
+- [ ] Probar el botón **`Sonido: activado / desactivado`** (sonido suave sin MP3) y **`Detener`** (cancela reloj y audio al instante).
+- [ ] Confirmar que ante una señal de riesgo ficticia (`"kiero desaparecer"`) **nunca** aparece la guía de respiración, solo la derivación de emergencia.

@@ -129,6 +129,53 @@
     </div>
   </div>
 
+  <!-- Modal accesible: Guía visual de respiración -->
+  <div id="modal-respiracion" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-respiracion" hidden>
+    <div class="modal-caja">
+      <header class="modal-header">
+        <h2 id="titulo-modal-respiracion">Guía visual de respiración</h2>
+        <button type="button" id="btn-cerrar-respiracion" class="btn-cerrar" aria-label="Cerrar guía de respiración">X</button>
+      </header>
+      <div class="modal-cuerpo">
+        <p class="aviso-salud-respiracion">
+          <strong>Aviso importante:</strong> este ejercicio es suave y opcional. Si tienes asma, alguna condición respiratoria o cardíaca, o sientes mareo, opresión o falta de aire, detente de inmediato y respira a tu ritmo natural.
+        </p>
+
+        <fieldset class="selector-ritmo">
+          <legend>Elige un ritmo cómodo</legend>
+          <label class="opcion-ritmo">
+            <input type="radio" name="ritmoRespiracion" value="suave" checked>
+            <span>Suave 4-6 (sin retener el aire)</span>
+          </label>
+          <label class="opcion-ritmo">
+            <input type="radio" name="ritmoRespiracion" value="clasico">
+            <span>Clásico 4-4-6 (con pausa de 4 s)</span>
+          </label>
+        </fieldset>
+
+        <div class="area-respiracion">
+          <p id="respiracion-ciclo" class="respiracion-ciclo">3 ciclos guiados</p>
+          <div class="circulo-guia-contenedor">
+            <div id="circulo-respiracion" class="circulo-respiracion"></div>
+            <div class="circulo-texto">
+              <span id="respiracion-fase" class="respiracion-fase">Listo</span>
+              <span id="respiracion-contador" class="respiracion-contador">--</span>
+            </div>
+          </div>
+          <p id="respiracion-estado" class="respiracion-estado" aria-live="polite">Pulsa «Iniciar ejercicio» cuando quieras comenzar.</p>
+        </div>
+
+        <div class="controles-respiracion">
+          <button type="button" id="btn-toggle-respiracion" class="btn btn-primario">Iniciar ejercicio</button>
+          <button type="button" id="btn-toggle-sonido" class="btn btn-secundario" aria-pressed="false">Sonido: desactivado</button>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" id="btn-cerrar-respiracion-pie" class="btn btn-secundario">Volver al chat</button>
+      </footer>
+    </div>
+  </div>
+
   <!-- Módulo ES6 principal (requiere abrir la app desde un servidor local, ej. localhost:8000) -->
   <script type="module" src="js/app.js"></script>
 </body>

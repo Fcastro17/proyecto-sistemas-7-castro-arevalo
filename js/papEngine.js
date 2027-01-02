@@ -99,6 +99,7 @@ export function generarRespuestaPAP(textoUsuario, datosPap, equivalencias = {}) 
           tipo: "bot",
           estado: "TECNICA_GUIADA",
           mostrarBotonContactos: false,
+          mostrarBotonRespiracion: idTecnica === "respiracion",
           chips: construirChips([...otras, "mejoria", "ver_contactos"], chipsBase)
         };
       }

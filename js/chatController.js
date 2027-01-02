@@ -166,6 +166,7 @@ export class ChatController {
       cierre: resultadoPap.cierre || "",
       hora: obtenerHoraActual(),
       mostrarBotonContactos: Boolean(resultadoPap.mostrarBotonContactos),
+      mostrarBotonRespiracion: Boolean(resultadoPap.mostrarBotonRespiracion),
       mostrarBotonReiniciar: false
     };
     this.mensajes.push(respuestaBot);

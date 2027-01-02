@@ -9,6 +9,7 @@ import {
 } from "./storageRepository.js";
 import { obtenerReglasRiesgoRespaldo } from "./riskDetector.js";
 import { ChatController } from "./chatController.js";
+import { BreathingGuide } from "./breathingGuide.js";
 import {
   mostrarVista,
   mostrarErrorBienvenida,
@@ -63,6 +64,7 @@ const PAP_RESPALDO = {
 // Estado interno del módulo
 let repositorio = crearRepositorio(false);
 let controlador = null;
+let guiaRespiracion = null;
 
 /**
  * Carga un archivo JSON local sin romper la app si ocurre un error de lectura.
@@ -81,6 +83,9 @@ async function cargarJson(ruta, respaldo) {
 
 const callbacksMensaje = {
   onVerContactos: () => abrirModalContactos(),
+  onAbrirRespiracion: () => {
+    if (guiaRespiracion) guiaRespiracion.abrir();
+  },
   onReiniciar: () => manejarReiniciarConversacion()
 };
 
@@ -221,7 +226,10 @@ function conectarEventos() {
   }
 
   document.addEventListener("keydown", (evento) => {
-    if (evento.key === "Escape") cerrarModalContactos();
+    if (evento.key === "Escape") {
+      cerrarModalContactos();
+      if (guiaRespiracion) guiaRespiracion.cerrar();
+    }
   });
 }
 
@@ -254,6 +262,7 @@ async function inicializar() {
     datosRiesgo,
     datosPap
   });
+  guiaRespiracion = new BreathingGuide();
 
   conectarEventos();
 

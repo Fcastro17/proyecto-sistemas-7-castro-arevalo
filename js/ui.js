@@ -89,9 +89,22 @@ export function agregarMensaje(msg, callbacks = {}) {
     articulo.appendChild(pCierre);
   }
 
-  if (msg.mostrarBotonContactos || msg.mostrarBotonReiniciar) {
+  if (msg.mostrarBotonContactos || msg.mostrarBotonRespiracion || msg.mostrarBotonReiniciar) {
     const acciones = document.createElement("div");
     acciones.className = "acciones-mensaje";
+
+    if (msg.mostrarBotonRespiracion) {
+      const btnResp = document.createElement("button");
+      btnResp.type = "button";
+      btnResp.className = "btn-inline";
+      btnResp.textContent = "Abrir guía visual de respiración";
+      btnResp.addEventListener("click", () => {
+        if (typeof callbacks.onAbrirRespiracion === "function") {
+          callbacks.onAbrirRespiracion();
+        }
+      });
+      acciones.appendChild(btnResp);
+    }
 
     if (msg.mostrarBotonContactos) {
       const btnAyuda = document.createElement("button");
