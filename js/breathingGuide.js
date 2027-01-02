@@ -1,5 +1,5 @@
-// Guía visual de respiración dinámica con sonido ambiental opcional (Web Audio API).
-// Cero archivos MP3 externos: pesa 0 KB de multimedia, sin copyright y 100% offline.
+// Guía visual de respiración dinámica con notas suaves opcionales (Web Audio API).
+// Sin vibración continua ni archivos MP3 externos: 0 KB multimedia y 100% offline.
 
 const TOTAL_CICLOS = 3;
 
@@ -39,11 +39,13 @@ export class BreathingGuide {
     this.indiceFase = 0;
     this.segundosRestantes = 0;
 
-    // Nodos de Web Audio API (se crean solo cuando el usuario activa el sonido)
+    // Contexto, brisa suave (ruido rosa filtrado) y notas activas de Web Audio API
     this.audioCtx = null;
-    this.oscA = null;
-    this.oscB = null;
-    this.gainMaster = null;
+    this.fuenteBrisa = null;
+    this.filtroBrisa = null;
+    this.gananciaBrisa = null;
+    this.bufferRuidoRosa = null;
+    this.nodosAudioActivos = [];
 
     this.conectarEventos();
   }
@@ -115,7 +117,8 @@ export class BreathingGuide {
     }
 
     if (this.sonidoActivo) {
-      this.iniciarAudio();
+      this.asegurarContextoAudio();
+      this.iniciarBrisa();
     }
 
     this.aplicarFaseActual();
@@ -160,8 +163,7 @@ export class BreathingGuide {
     this.animarCirculo(fase);
 
     if (this.sonidoActivo) {
-      this.reproducirCampanitaFase();
-      this.modularAudioPorFase(fase);
+      this.reproducirGuiaSonoraFase(fase);
     }
   }
 
@@ -214,14 +216,18 @@ export class BreathingGuide {
       this.btnSonido.setAttribute("aria-pressed", String(this.sonidoActivo));
     }
 
-    if (this.activo) {
-      if (this.sonidoActivo) {
-        this.iniciarAudio();
+    if (this.sonidoActivo) {
+      this.asegurarContextoAudio();
+      if (this.activo) {
+        this.iniciarBrisa();
         const faseActual = RITMOS[this.ritmoActual][this.indiceFase];
-        if (faseActual) this.modularAudioPorFase(faseActual);
+        if (faseActual) this.reproducirGuiaSonoraFase(faseActual);
       } else {
-        this.detenerAudio();
+        // Nota suave de confirmación para desbloquear AudioContext y comprobar volumen.
+        this.reproducirNotaSuave(523.25, 0.02, 0.7, 0.14);
       }
+    } else {
+      this.detenerAudio();
     }
   }
 
@@ -238,105 +244,252 @@ export class BreathingGuide {
     return this.audioCtx;
   }
 
-  iniciarAudio() {
+  /**
+   * Reproduce una nota cálida tipo arpa/campana suave con entrada lenta (0.15 s)
+   * y desvanecimiento largo, sin vibración ni golpe brusco al comenzar.
+   */
+  reproducirNotaSuave(frecuencia, retardoSeg, duracionSeg, volumen) {
     try {
       const ctx = this.asegurarContextoAudio();
       if (!ctx) return;
 
-      this.detenerAudio();
+      const programar = () => {
+        if (!this.sonidoActivo) return;
+        const inicio = ctx.currentTime + retardoSeg;
+        const fin = inicio + duracionSeg;
 
-      const ahora = ctx.currentTime;
-      const gainMaster = ctx.createGain();
-      gainMaster.gain.setValueAtTime(0.0001, ahora);
-      gainMaster.gain.linearRampToValueAtTime(0.03, ahora + 0.8);
-      gainMaster.connect(ctx.destination);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(frecuencia, inicio);
 
-      // Acorde suave y cálido (La3 + Mi4)
-      const oscA = ctx.createOscillator();
-      oscA.type = "sine";
-      oscA.frequency.setValueAtTime(220, ahora);
-      oscA.connect(gainMaster);
+        gain.gain.setValueAtTime(0.0001, inicio);
+        gain.gain.linearRampToValueAtTime(volumen, inicio + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.0001, fin);
 
-      const oscB = ctx.createOscillator();
-      oscB.type = "sine";
-      oscB.frequency.setValueAtTime(329.63, ahora);
-      oscB.connect(gainMaster);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
 
-      oscA.start(ahora);
-      oscB.start(ahora);
+        const registro = { osc, gain };
+        this.nodosAudioActivos.push(registro);
 
-      this.gainMaster = gainMaster;
-      this.oscA = oscA;
-      this.oscB = oscB;
+        osc.onended = () => {
+          this.nodosAudioActivos = this.nodosAudioActivos.filter((item) => item !== registro);
+        };
+
+        osc.start(inicio);
+        osc.stop(fin + 0.05);
+      };
+
+      if (ctx.state === "running") {
+        programar();
+      } else {
+        ctx.resume().then(programar).catch(() => {});
+      }
     } catch {
       // Si el navegador bloquea el audio, la guía visual sigue funcionando normalmente.
     }
   }
 
-  modularAudioPorFase(fase) {
-    try {
-      if (!this.audioCtx || !this.gainMaster) return;
-      const ahora = this.audioCtx.currentTime;
-      const objetivo =
-        fase.id === "inhalar" ? 0.065 : fase.id === "sostener" ? 0.055 : 0.02;
+  /**
+   * Genera una sola vez un buffer mono de 4 s con ruido rosa suave
+   * (filtro de Paul Kellet) con fundido en extremos para un ciclo sin clics.
+   */
+  obtenerBufferRuidoRosa(ctx) {
+    if (this.bufferRuidoRosa) return this.bufferRuidoRosa;
 
-      this.gainMaster.gain.cancelScheduledValues(ahora);
-      this.gainMaster.gain.setValueAtTime(Math.max(this.gainMaster.gain.value, 0.0001), ahora);
-      this.gainMaster.gain.linearRampToValueAtTime(objetivo, ahora + fase.segundos);
+    const duracionSeg = 4;
+    const totalMuestras = ctx.sampleRate * duracionSeg;
+    const buffer = ctx.createBuffer(1, totalMuestras, ctx.sampleRate);
+    const salida = buffer.getChannelData(0);
+
+    let b0 = 0;
+    let b1 = 0;
+    let b2 = 0;
+    let b3 = 0;
+    let b4 = 0;
+    let b5 = 0;
+    let b6 = 0;
+
+    for (let i = 0; i < totalMuestras; i += 1) {
+      const blanco = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + blanco * 0.0555179;
+      b1 = 0.99332 * b1 + blanco * 0.0750759;
+      b2 = 0.969 * b2 + blanco * 0.153852;
+      b3 = 0.8665 * b3 + blanco * 0.3104856;
+      b4 = 0.55 * b4 + blanco * 0.5329522;
+      b5 = -0.7616 * b5 - blanco * 0.016898;
+      salida[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + blanco * 0.5362) * 0.11;
+      b6 = blanco * 0.115926;
+    }
+
+    // Fundido corto al inicio y final para suavizar la repetición del bucle.
+    const muestrasFade = Math.min(400, Math.floor(totalMuestras / 10));
+    for (let i = 0; i < muestrasFade; i += 1) {
+      const factor = i / muestrasFade;
+      salida[i] *= factor;
+      salida[totalMuestras - 1 - i] *= factor;
+    }
+
+    this.bufferRuidoRosa = buffer;
+    return buffer;
+  }
+
+  /**
+   * Inicia una brisa/ola suave continua (ruido rosa + filtro pasa-bajos)
+   * partiendo de silencio absoluto (0.0001) para evitar entradas bruscas.
+   */
+  iniciarBrisa() {
+    try {
+      const ctx = this.asegurarContextoAudio();
+      if (!ctx || this.fuenteBrisa) return;
+
+      const arrancar = () => {
+        if (!this.sonidoActivo || !this.activo || this.fuenteBrisa) return;
+
+        const fuente = ctx.createBufferSource();
+        fuente.buffer = this.obtenerBufferRuidoRosa(ctx);
+        fuente.loop = true;
+
+        const filtro = ctx.createBiquadFilter();
+        filtro.type = "lowpass";
+        filtro.frequency.setValueAtTime(240, ctx.currentTime);
+        filtro.Q.setValueAtTime(0.7, ctx.currentTime);
+
+        const ganancia = ctx.createGain();
+        const ahora = ctx.currentTime;
+        ganancia.gain.setValueAtTime(0.0001, ahora);
+        ganancia.gain.linearRampToValueAtTime(0.05, ahora + 1.0);
+
+        fuente.connect(filtro);
+        filtro.connect(ganancia);
+        ganancia.connect(ctx.destination);
+        fuente.start(ahora);
+
+        this.fuenteBrisa = fuente;
+        this.filtroBrisa = filtro;
+        this.gananciaBrisa = ganancia;
+      };
+
+      if (ctx.state === "running") {
+        arrancar();
+      } else {
+        ctx.resume().then(arrancar).catch(() => {});
+      }
+    } catch {
+      // Si el navegador bloquea el audio, la guía visual sigue funcionando normalmente.
+    }
+  }
+
+  /**
+   * Sube y baja suavemente el filtro y volumen de la brisa junto con el círculo.
+   */
+  modularBrisaPorFase(fase) {
+    try {
+      if (!this.audioCtx || !this.filtroBrisa || !this.gananciaBrisa) return;
+      const ahora = this.audioCtx.currentTime;
+
+      let freqObjetivo = 220;
+      let gainObjetivo = 0.045;
+      let duracion = fase.segundos;
+
+      if (fase.id === "inhalar") {
+        freqObjetivo = 780;
+        gainObjetivo = 0.2;
+      } else if (fase.id === "sostener") {
+        freqObjetivo = 620;
+        gainObjetivo = 0.14;
+        duracion = 0.6;
+      }
+
+      this.filtroBrisa.frequency.cancelScheduledValues(ahora);
+      this.filtroBrisa.frequency.setValueAtTime(
+        Math.max(this.filtroBrisa.frequency.value, 120),
+        ahora
+      );
+      this.filtroBrisa.frequency.linearRampToValueAtTime(freqObjetivo, ahora + duracion);
+
+      this.gananciaBrisa.gain.cancelScheduledValues(ahora);
+      this.gananciaBrisa.gain.setValueAtTime(
+        Math.max(this.gananciaBrisa.gain.value, 0.0001),
+        ahora
+      );
+      this.gananciaBrisa.gain.linearRampToValueAtTime(gainObjetivo, ahora + duracion);
     } catch {
       // Ignoramos fallos puntuales de Web Audio sin interrumpir el ejercicio.
     }
   }
 
-  reproducirCampanitaFase() {
-    try {
-      const ctx = this.asegurarContextoAudio();
-      if (!ctx) return;
+  /**
+   * Guía sonora por fase: brisa continua sincronizada + toque sutil al cambiar de fase.
+   */
+  reproducirGuiaSonoraFase(fase) {
+    this.detenerNotasActivas();
 
-      const ahora = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(523.25, ahora);
+    if (!this.fuenteBrisa) {
+      this.iniciarBrisa();
+    }
+    this.modularBrisaPorFase(fase);
 
-      gain.gain.setValueAtTime(0.0001, ahora);
-      gain.gain.linearRampToValueAtTime(0.035, ahora + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ahora + 0.7);
+    if (fase.id === "inhalar") {
+      this.reproducirNotaSuave(392.0, 0.05, 1.1, 0.09); // Sol4 tenue
+      return;
+    }
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ahora);
-      osc.stop(ahora + 0.75);
-    } catch {
-      // Ignoramos fallos de audio para priorizar estabilidad.
+    if (fase.id === "sostener") {
+      this.reproducirNotaSuave(587.33, 0.05, 1.1, 0.06); // Re5 muy tenue
+      return;
+    }
+
+    // exhalar
+    this.reproducirNotaSuave(329.63, 0.05, 1.1, 0.08); // Mi4 tenue
+  }
+
+  detenerNotasActivas() {
+    const ctx = this.audioCtx;
+    const pendientes = this.nodosAudioActivos;
+    this.nodosAudioActivos = [];
+
+    for (const { osc, gain } of pendientes) {
+      try {
+        if (ctx) {
+          const ahora = ctx.currentTime;
+          gain.gain.cancelScheduledValues(ahora);
+          gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), ahora);
+          gain.gain.linearRampToValueAtTime(0.0001, ahora + 0.12);
+          osc.stop(ahora + 0.15);
+        } else {
+          osc.stop();
+        }
+      } catch {
+        // Sin acción adicional si la nota ya había finalizado.
+      }
     }
   }
 
   detenerAudio() {
+    this.detenerNotasActivas();
+
+    const ctx = this.audioCtx;
+    const fuente = this.fuenteBrisa;
+    const ganancia = this.gananciaBrisa;
+
+    this.fuenteBrisa = null;
+    this.filtroBrisa = null;
+    this.gananciaBrisa = null;
+
     try {
-      const ctx = this.audioCtx;
-      const gain = this.gainMaster;
-      const oscA = this.oscA;
-      const oscB = this.oscB;
-
-      this.gainMaster = null;
-      this.oscA = null;
-      this.oscB = null;
-
-      if (ctx && gain) {
+      if (fuente && ganancia && ctx) {
         const ahora = ctx.currentTime;
-        gain.gain.cancelScheduledValues(ahora);
-        gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), ahora);
-        gain.gain.linearRampToValueAtTime(0.0001, ahora + 0.25);
-
-        if (oscA) oscA.stop(ahora + 0.3);
-        if (oscB) oscB.stop(ahora + 0.3);
-      } else {
-        if (oscA) oscA.stop();
-        if (oscB) oscB.stop();
+        ganancia.gain.cancelScheduledValues(ahora);
+        ganancia.gain.setValueAtTime(Math.max(ganancia.gain.value, 0.0001), ahora);
+        ganancia.gain.linearRampToValueAtTime(0.0001, ahora + 0.35);
+        fuente.stop(ahora + 0.4);
+      } else if (fuente) {
+        fuente.stop();
       }
     } catch {
-      // Sin acción adicional si los osciladores ya fueron detenidos.
+      // Sin acción adicional si la fuente ya estaba detenida.
     }
   }
 }

@@ -1,7 +1,7 @@
 // Service Worker ligero para funcionamiento sin internet (estrategia Cache First).
 // Cambia CACHE_NAME (ej. pap-chatbot-v2) cada vez que actualices archivos estáticos.
 
-const CACHE_NAME = "pap-chatbot-v2";
+const CACHE_NAME = "pap-chatbot-v5";
 
 const ARCHIVOS_CACHE = [
   "./",

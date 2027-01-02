@@ -1,7 +1,7 @@
 {
-  "version": "1.0-borrador",
+  "version": "1.1-borrador",
   "notaRevision": "Pendiente de validación por asesor(a) externo(a) de psicología antes de v1.0.",
-  "bienvenidaChat": "Hola. Soy un chatbot de apoyo inicial en Primeros Auxilios Psicológicos. No soy un terapeuta ni sustituyo a un profesional, pero puedo escucharte y ofrecerte técnicas sencillas para el estrés académico o la ansiedad leve. ¿Qué tienes en mente hoy?",
+  "bienvenidaChat": "Hola. Soy un chatbot de apoyo inicial en Primeros Auxilios Psicológicos. No soy un terapeuta ni sustituyo a un profesional, pero estoy aquí para escucharte y conversar contigo sobre lo que te está pesando en tus estudios (estrés académico o ansiedad leve). Cuéntame con calma: ¿cómo te has sentido últimamente?",
   "chipsIniciales": [
     {
       "etiqueta": "Exámenes",
@@ -12,8 +12,8 @@
       "texto": "Tengo muchas entregas acumuladas"
     },
     {
-      "etiqueta": "Respiración",
-      "texto": "Quiero probar una técnica de respiración"
+      "etiqueta": "Necesito desahogarme",
+      "texto": "Solo necesito desahogarme un poco sobre la universidad"
     },
     {
       "etiqueta": "Contactos",
@@ -62,17 +62,17 @@
   },
   "tecnicas": {
     "respiracion": {
-      "nombre": "Respiración controlada 4-4-6",
+      "nombre": "Respiración controlada (opcional)",
       "palabrasClave": ["respiracion", "respirar", "calmarme", "calma", "aire"],
-      "intro": "Esta técnica breve ayuda a bajar la activación física cuando sientes nervios o tensión. Intenta seguir estos pasos a tu ritmo:",
+      "intro": "Cuando ya hayas conversado lo que necesitabas, este ejercicio breve puede ayudarte a soltar tensión física. Si tienes asma o alguna molestia respiratoria, puedes omitirlo o usar el ritmo suave sin retener el aire:",
       "pasos": [
         "Siéntate cómodo, apoya los pies en el suelo y suelta los hombros.",
         "Inhala suavemente por la nariz contando despacio hasta 4.",
-        "Sostén el aire con calma contando hasta 4.",
+        "Opcional: sostén el aire con calma hasta 4 (si te incomoda, pasa directo a exhalar).",
         "Exhala lento por la boca contando hasta 6.",
-        "Repite este ciclo 3 veces seguidas."
+        "Repite hasta 3 ciclos a tu propio ritmo."
       ],
-      "cierre": "Cuando termines, nota si tus hombros o tu respiración se sienten un poco más tranquilos. Si quieres, podemos probar otra técnica o conversar sobre qué te preocupa."
+      "cierre": "Si lo prefieres, puedes seguir contándome cómo te sientes o abrir la guía visual aquí abajo."
     },
     "pausa_activa": {
       "nombre": "Pausa breve de descarga (5 minutos)",
@@ -84,7 +84,7 @@
         "Mira un punto lejano durante 20 segundos para descansar la vista.",
         "Antes de volver, elige solo una tarea pequeña y concreta para retomar."
       ],
-      "cierre": "Una pausa breve no es perder tiempo: te ayuda a regresar con más claridad."
+      "cierre": "Cuando vuelvas, si quieres seguimos conversando sobre qué parte se te hace más pesada."
     },
     "organizacion": {
       "nombre": "Organización por bloques cortos",
@@ -96,54 +96,105 @@
         "Trabaja solo en ese paso (silencia distracciones si puedes).",
         "Al terminar el bloque, descansa 5 minutos y decide el siguiente paso."
       ],
-      "cierre": "No necesitas terminarlo todo hoy: avanzar un bloque pequeño ya es progreso real."
+      "cierre": "No necesitas terminarlo todo hoy. Si te sirve, cuéntame cuál de esas tareas te preocupa más."
     }
   },
   "intenciones": [
     {
       "id": "estres_examenes",
       "palabrasClave": ["examen", "examenes", "parcial", "parciales", "evaluacion", "prueba", "reprobar", "raspar", "nota", "notas", "estudiar"],
-      "respuestaEmpatica": "Es comprensible sentir presión cuando se acerca una evaluación o examen. Que te importe cómo te va no significa que no puedas lograrlo. ¿Te gustaría bajar la tensión con respiración o prefieres organizar tu repaso paso a paso?",
-      "opcionesSugeridas": ["respiracion", "organizacion", "pausa_activa"]
+      "respuestasEmpaticas": [
+        "Es totalmente comprensible sentir presión cuando se acerca un examen. Que te preocupe habla de cuánto te importa tu esfuerzo. Si te apetece contarlo, ¿qué es lo que más te inquieta de esa evaluación: el tiempo, la dificultad o el miedo a quedarte en blanco?",
+        "Cuando se juntan parciales o notas en juego, el peso mental se siente muy real. No hace falta correr a resolverlo todo ya mismo: ¿cuál es la materia o tema que más te está costando ahora mismo?",
+        "Gracias por abrirte sobre eso. Prepararse para un examen desgasta más cuando uno lo carga solo en la cabeza. ¿Cómo te has sentido estos días al intentar estudiar?"
+      ],
+      "opcionesSugeridas": ["seguir_conversando", "organizacion", "pausa_activa"]
     },
     {
       "id": "sobrecarga_entregas",
       "palabrasClave": ["entrega", "entregas", "proyecto", "proyectos", "tarea", "tareas", "informe", "tesis", "muchas cosas", "no me da tiempo", "acumuladas"],
-      "respuestaEmpatica": "Cuando se juntan varias entregas a la vez es normal sentirse sobrepasado. Quitarle peso empieza por ordenar una cosa a la vez. ¿Qué técnica te viene mejor ahora?",
-      "opcionesSugeridas": ["organizacion", "pausa_activa", "respiracion"]
+      "respuestasEmpaticas": [
+        "Cuando varias entregas se acumulan al mismo tiempo, es normal sentir que la lista no termina nunca. Si lo pones en palabras, ¿cuál de todas esas responsabilidades te está quitando más tranquilidad hoy?",
+        "Te entiendo: esa sensación de no dar abasto cansa muchísimo. Antes de pensar en soluciones, ¿hay algo específico que te esté frenando o haciéndolo más pesado?",
+        "Llevar tantos pendientes encima abruma a cualquiera. ¿Qué parte sientes que depende de ti hoy y qué parte sientes que se te escapa de las manos?"
+      ],
+      "opcionesSugeridas": ["seguir_conversando", "organizacion", "pausa_activa"]
     },
     {
       "id": "nervios_exposiciones",
       "palabrasClave": ["exposicion", "exponer", "hablar en publico", "defensa", "presentacion", "nervios", "nervioso", "nerviosa", "ansiedad", "ansioso", "ansiosa", "tenso", "tensa"],
-      "respuestaEmpatica": "Sentir nervios o tensión ante una exposición o reto académico es muy frecuente. Podemos ayudar a que el cuerpo baje revoluciones antes de continuar. ¿Cuál opción quieres probar?",
-      "opcionesSugeridas": ["respiracion", "pausa_activa", "organizacion"]
+      "respuestasEmpaticas": [
+        "Sentir nervios o tensión ante un reto así es muy humano, incluso cuando te has preparado. ¿Qué pensamiento es el que más vueltas te está dando cuando imaginas ese momento?",
+        "Gracias por compartir cómo te sientes. Hablar de lo que nos pone nerviosos suele quitarle parte del peso. ¿Qué es lo que te gustaría que saliera bien, o qué es lo que más temes que pase?",
+        "Es válido sentir esa inquietud antes de exponerte frente a otros. Si quieres conversarlo un rato, ¿has podido comentárselo a un compañero o amigo de confianza?"
+      ],
+      "opcionesSugeridas": ["seguir_conversando", "pausa_activa", "organizacion"]
     },
     {
       "id": "agotamiento_academico",
       "palabrasClave": ["cansado", "cansada", "agotado", "agotada", "agotamiento", "exhausto", "sin dormir", "trasnocho", "desvelado", "estres", "estresado", "estresada", "abrumado", "abrumada"],
-      "respuestaEmpatica": "Se nota que vienes cargando bastante cansancio. El agotamiento también afecta cómo pensamos y estudiamos, así que merece una pausa. ¿Quieres empezar por una pausa breve o por respiración?",
-      "opcionesSugeridas": ["pausa_activa", "respiracion", "organizacion"]
+      "respuestasEmpaticas": [
+        "Se nota que vienes arrastrando bastante cansancio, y cuando el cuerpo y la mente se agotan todo cuesta el doble. ¿Llevas muchos días sintiéndote así o hubo algo esta semana que te sobrecargó más?",
+        "Gracias por decirlo sin filtros. El cansancio acumulado también pesa en lo emocional. ¿Has tenido oportunidad de descansar un poco o hablar con alguien cercano sobre cómo te sientes?",
+        "Es comprensible sentirse así después de tanto esfuerzo continuo. Si te ayuda ponerlo en palabras: ¿qué te está drenando más energía últimamente?"
+      ],
+      "opcionesSugeridas": ["seguir_conversando", "pausa_activa", "organizacion"]
     },
     {
       "id": "bloqueo_procrastinacion",
       "palabrasClave": ["bloqueado", "bloqueada", "no me concentro", "concentrarme", "procrastino", "procrastinando", "no avanzo", "en blanco"],
-      "respuestaEmpatica": "Bloquearse o costar concentrarse pasa mucho cuando hay presión encima. No te juzgues por eso: dar un paso diminuto suele destrabar el inicio. ¿Probamos organizar un bloque corto o hacer una pausa?",
-      "opcionesSugeridas": ["organizacion", "pausa_activa", "respiracion"]
+      "respuestasEmpaticas": [
+        "Bloquearse no significa flojera: muchas veces pasa justo cuando hay mucha presión o miedo a no hacerlo perfecto. ¿Qué sientes justo en el momento en que intentas sentarte a avanzar?",
+        "A casi todos los estudiantes nos pasa quedarnos en blanco cuando el estrés aprieta. ¿Esa dificultad para avanzar es con una tarea puntual o te está pasando en general?",
+        "Gracias por contarlo. A veces hablar de lo que nos frena aclara más que forzarse a estudiar. ¿Qué crees que te ayudaría hoy a sentir un poco menos de presión?"
+      ],
+      "opcionesSugeridas": ["seguir_conversando", "organizacion", "pausa_activa"]
+    },
+    {
+      "id": "desahogo_reflexion",
+      "palabrasClave": ["desahogarme", "desahogo", "hablar", "escuchar", "contar", "contarte", "presion", "solo", "sola", "miedo", "fallar", "culpa", "frustrado", "frustrada", "triste", "pesado", "cuesta", "dificil", "universidad", "carrera", "semestre", "materia", "profesor", "familia"],
+      "respuestasEmpaticas": [
+        "Aquí estoy para leerte con calma, sin prisa y sin juzgarte. Cuéntame lo que tengas en mente: ¿qué situación de la universidad o del día a día te está pesando más en este momento?",
+        "Me parece muy valioso que quieras desahogarte en lugar de guardártelo todo. Puedes escribir con tus propias palabras: ¿qué es lo que sientes que más te frustra o te preocupa ahora?",
+        "Tómate tu tiempo, te leo con atención. A veces ordenar lo que sentimos en palabras ya alivia un poco. ¿Qué fue lo que más te marcó o te cargó últimamente?"
+      ],
+      "opcionesSugeridas": ["seguir_conversando", "pausa_activa", "ver_contactos"]
+    },
+    {
+      "id": "seguir_conversando",
+      "palabrasClave": ["quiero contar mas", "seguir hablando", "te cuento", "es que", "pasa que", "siento que", "me preocupa", "me pesa"],
+      "respuestasEmpaticas": [
+        "Gracias por seguir compartiéndolo conmigo. Tiene sentido que te sientas así cuando le das tantas vueltas a algo que te importa. ¿Qué parte de todo eso sientes que te cuesta más soltar o resolver?",
+        "Te escucho. A veces no hace falta buscar un consejo rápido, sino entender mejor qué nos está afectando. ¿Cómo crees que te sentirías si lograras quitarte al menos una parte de esa carga?",
+        "Aprecio tu confianza al contármelo. Cuando algo nos pesa así, conversar con alguien de confianza también puede marcar diferencia: ¿hay algún amigo, familiar o compañero con quien suelas hablar de estas cosas?"
+      ],
+      "opcionesSugeridas": ["seguir_conversando", "organizacion", "ver_contactos"]
     },
     {
       "id": "saludo",
       "palabrasClave": ["hola", "buenas", "buenos dias", "buenas tardes", "buenas noches", "hey"],
-      "respuestaEmpatica": "¡Hola! Me alegra saludarte. Puedes contarme cómo te sientes con tus estudios (exámenes, entregas, cansancio o nervios) o elegir una de estas opciones rápidas:",
-      "opcionesSugeridas": ["estres_examenes", "sobrecarga_entregas", "respiracion"]
+      "respuestasEmpaticas": [
+        "¡Hola! Qué bueno saludarte. Estoy aquí si necesitas conversar con calma sobre tus estudios, desahogarte o pensar cómo bajar el peso del semestre. ¿Cómo va tu día?",
+        "¡Hola! Puedes escribirme libremente sobre lo que te preocupa en la universidad o elegir alguna de estas opciones para empezar:"
+      ],
+      "opcionesSugeridas": ["estres_examenes", "sobrecarga_entregas", "desahogo_reflexion"]
     },
     {
       "id": "agradecimiento_mejoria",
       "palabrasClave": ["gracias", "me siento mejor", "mejor", "me ayudo", "me sirvio", "genial", "listo"],
-      "respuestaEmpatica": "Me alegra mucho leer que te sirvió. Recuerda que puedes volver a usar estas técnicas cuando las necesites y también apoyarte en amigos, familia o profesionales si el estrés continúa. ¡Mucho ánimo con tus estudios!",
-      "opcionesSugeridas": ["respiracion", "organizacion", "ver_contactos"]
+      "respuestasEmpaticas": [
+        "Me alegra mucho leer que conversar un rato te ayudó. Recuerda que tu esfuerzo vale y que siempre puedes apoyarte en personas cercanas o profesionales cuando lo necesites. ¿Quieres seguir hablando de algo más o prefieres cerrar por ahora?",
+        "Qué bueno saber que te sientes un poco más ligero. Si en otro momento quieres volver a desahogarte o pensar con calma algún pendiente, aquí estaré."
+      ],
+      "opcionesSugeridas": ["seguir_conversando", "organizacion", "ver_contactos"]
     }
   ],
+  "respuestasEscuchaProfunda": [
+    "Gracias por compartirlo con tanta sinceridad. Por lo que cuentas, se nota que es algo que te está rondando bastante la cabeza. ¿Qué es lo que sientes más difícil de manejar en esa situación?",
+    "Te leo con atención y es válido sentir todo eso cuando las cosas se acumulan. Sin apresurarnos a buscar soluciones todavía: ¿qué te gustaría que fuera diferente ahora mismo?",
+    "Entiendo que no es sencillo cargar con eso solo. A veces contarlo en palabras ayuda a verlo con más claridad: ¿has podido hablarlo con algún amigo, familiar o persona de confianza, o prefieres seguir desahogándote un poco aquí?"
+  ],
   "noComprendido": {
-    "respuesta": "No estoy seguro de haber entendido del todo. Cuéntame un poco más con palabras sencillas sobre lo que te está estresando en tus estudios, o elige una de estas opciones:"
+    "respuesta": "No estoy seguro de haber entendido del todo. Puedes contarme con tus propias palabras qué te está preocupando o pesando en tus estudios, o elegir una de estas opciones:"
   }
 }

@@ -26,6 +26,7 @@ export class ChatController {
     this.datosPap = datosPap;
     this.mensajes = [];
     this.estado = "ESCUCHA_INICIAL";
+    this.turnosEscucha = 0;
   }
 
   cambiarRepositorio(nuevoRepositorio) {
@@ -45,18 +46,23 @@ export class ChatController {
       : [
           { etiqueta: "Exámenes", texto: "Tengo estrés por mis exámenes" },
           { etiqueta: "Entregas", texto: "Tengo muchas entregas acumuladas" },
-          { etiqueta: "Respiración", texto: "Quiero probar una técnica de respiración" },
+          {
+            etiqueta: "Necesito desahogarme",
+            texto: "Solo necesito desahogarme un poco sobre la universidad"
+          },
           { etiqueta: "Contactos", accion: "ayuda" }
         ];
   }
 
   iniciarSesion(cargarGuardados = false) {
     this.estado = "ESCUCHA_INICIAL";
+    this.turnosEscucha = 0;
 
     if (cargarGuardados) {
       const previos = this.repositorio.leerHistorial();
       if (previos.length > 0) {
         this.mensajes = previos;
+        this.turnosEscucha = previos.filter((m) => m.emisor === "usuario").length;
         // Si la última respuesta guardada fue de crisis, conservamos el modo seguro.
         const ultimoBot = [...previos].reverse().find((m) => m.emisor === "bot");
         if (ultimoBot && ultimoBot.tipo === "crisis") {
@@ -154,9 +160,13 @@ export class ChatController {
     const resultadoPap = generarRespuestaPAP(
       texto,
       this.datosPap,
-      this.datosRiesgo?.equivalencias
+      this.datosRiesgo?.equivalencias,
+      { turnosEscucha: this.turnosEscucha }
     );
     this.estado = resultadoPap.estado;
+    if (this.estado !== "FUERA_ALCANCE") {
+      this.turnosEscucha += 1;
+    }
 
     const respuestaBot = {
       emisor: "bot",
@@ -182,6 +192,7 @@ export class ChatController {
 
   reiniciarConversacion() {
     this.estado = "ESCUCHA_INICIAL";
+    this.turnosEscucha = 0;
     const aviso = {
       emisor: "sistema",
       tipo: "sistema",
@@ -208,6 +219,7 @@ export class ChatController {
     }
     this.mensajes = [];
     this.estado = "ESCUCHA_INICIAL";
+    this.turnosEscucha = 0;
 
     const aviso = {
       emisor: "sistema",
