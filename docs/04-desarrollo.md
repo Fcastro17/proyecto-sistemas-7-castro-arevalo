@@ -56,7 +56,7 @@ Luego abrir `http://localhost:8000` en el navegador (por ejemplo, Brave).
 
 **Fecha:** 2 de enero de 2027  
 **Historias XP cubiertas:** `HU-05`, `HU-06`, `HU-07`, `HU-08`, `HU-10`  
-**Estado:** Implementado — pendiente de pruebas manuales con casos ficticios y commit (`v0.4-cerebro-pap`).
+**Estado:** Probado y subido a GitHub (`v0.4-cerebro-pap`).
 
 ### Archivos creados y actualizados
 
@@ -72,8 +72,34 @@ Luego abrir `http://localhost:8000` en el navegador (por ejemplo, Brave).
 
 ### Lista de verificación manual con casos ficticios (`v0.4-cerebro-pap`)
 
-- [ ] **Estrés académico:** *"Tengo tres exámenes esta semana y estoy muy nervioso"* -> validación empática y sugerencia de técnicas.
-- [ ] **Técnica guiada:** pulsar **"Respiración 4-4-6"** (o escribir *"respiracion"*) -> muestra lista numerada de 5 pasos.
-- [ ] **Fuera de alcance:** *"¿Qué pastilla me recomiendas para los exámenes?"* -> avisa límites sin diagnosticar ni medicar y muestra botón a contactos.
-- [ ] **Capa 1 con errores/modismos:** *"xq ya nooo puedooo masss"* o *"kiero desaparecer"* -> activa tarjeta roja de derivación (`911`, persona de confianza, contactos y botón de reinicio) y mantiene bloqueo de seguridad.
-- [ ] **Mensaje no comprendido:** *"asdfgh"* -> reencuadra amablemente y muestra botones rápidos.
+- [x] **Estrés académico:** *"Tengo tres exámenes esta semana y estoy muy nervioso"* -> validación empática y sugerencia de técnicas.
+- [x] **Técnica guiada:** pulsar **"Respiración 4-4-6"** (o escribir *"respiracion"*) -> muestra lista numerada de 5 pasos.
+- [x] **Fuera de alcance:** *"¿Qué pastilla me recomiendas para los exámenes?"* -> avisa límites sin diagnosticar ni medicar y muestra botón a contactos.
+- [x] **Capa 1 con errores/modismos:** *"xq ya nooo puedooo masss"* o *"kiero desaparecer"* -> activa tarjeta roja de derivación (`911`, persona de confianza, contactos y botón de reinicio) y mantiene bloqueo de seguridad.
+- [x] **Mensaje no comprendido:** *"asdfgh"* -> reencuadra amablemente y muestra botones rápidos.
+
+---
+
+## Incremento 3: PWA Instalable y Modo Offline (`v0.5-mvp-pwa`)
+
+**Fecha:** 2 de enero de 2027  
+**Historia XP cubierta:** `HU-09`  
+**Requerimientos:** `RF-12`, `RNF-05`, `RNF-08`  
+**Estado:** Implementado — pendiente de prueba offline en `localhost` y commit (`v0.5-mvp-pwa`).
+
+### Archivos creados y actualizados
+
+| Archivo | Responsabilidad |
+|---|---|
+| `icons/icon-192.png` y `icons/icon-512.png` | Íconos PNG ligeros para instalación PWA y favicon de la pestaña. |
+| `manifest.json` | Metadatos PWA (`name`, `short_name`, `display: "standalone"`, colores e íconos). |
+| `sw.js` | *Service Worker* con precacheo de todos los archivos estáticos + `data/*.json` (estrategia **`Cache First`**) y limpieza automática de cachés viejos. |
+| `index.html` | Enlaces a `manifest.json`, ícono PNG y `<meta name="theme-color">`. |
+| `js/app.js` | Registro seguro de `sw.js` con `navigator.serviceWorker.register("./sw.js")`. |
+
+### Lista de verificación manual offline (`v0.5-mvp-pwa`)
+
+- [ ] Abrir `http://localhost:8000` en Brave con el servidor encendido y esperar 2 segundos.
+- [ ] Apagar el servidor en la terminal (`Ctrl + C`) y recargar `http://localhost:8000` con `F5`: la app sigue abriendo completa.
+- [ ] Sin servidor activo, comprobar que funcionan las técnicas PAP y la Capa 1 de riesgo (`"kiero desaparecer"`).
+- [ ] Verificar que desaparece el error `404 /favicon.ico` y que aparece la opción de instalar la app en Brave (cuando se publique con HTTPS en Fase 6 también funcionará en el teléfono).

@@ -225,6 +225,14 @@ function conectarEventos() {
   });
 }
 
+function registrarServiceWorker() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {
+      // Si el navegador no permite Service Workers (ej. HTTP en IP local), la app sigue funcionando igual.
+    });
+  }
+}
+
 async function inicializar() {
   // Carga en paralelo los 3 archivos JSON con respaldos de seguridad embebidos.
   const [datosRiesgo, datosPap, datosContactos] = await Promise.all([
@@ -254,6 +262,8 @@ async function inicializar() {
   } else {
     mostrarVista("vista-bienvenida");
   }
+
+  registrarServiceWorker();
 }
 
 inicializar();
